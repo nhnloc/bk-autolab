@@ -29,6 +29,7 @@ export function withRandom(rnd, fn) {
  *   ['o', {tag: value}]   đầu ra PLC đổi
  *   ['p', id, down]       nhấn/nhả nút trên bảng
  *   ['n', {vi, en}]       chú thích cho người xem
+ *   ['v', {op: value}]    biến trong PLC (vd. "Ctrl".SP, PV, OUT) — để máy quá trình vẽ xu hướng / màn hình khi phát lại
  */
 export class DemoPlayer {
   constructor(trace) {
@@ -42,6 +43,7 @@ export class DemoPlayer {
     this.ei = 0;         // chỉ số sự kiện kế tiếp
     this._accum = 0;
     this.listeners = new Set();
+    this.vars = {};      // biến PLC đã ghi (sự kiện 'v')
   }
   /** Gọi cb(ev) cho mỗi sự kiện được phát (để giao diện ghi nhật ký). */
   onEvent(cb) { this.listeners.add(cb); return () => this.listeners.delete(cb); }
@@ -49,7 +51,7 @@ export class DemoPlayer {
   get done() { return this.k * this.stepMs >= this.durMs; }
   // Bảng I/O đọc giá trị thẳng từ máy; giao diện coi "PLC" của phiên chạy thử luôn ở RUN.
   get state() { return this.done ? 'STOP' : 'RUN'; }
-  read() { return undefined; }
+  read(op) { return this.vars[op]; }
 
   _apply() {
     const evs = this.trace.events;
@@ -57,6 +59,7 @@ export class DemoPlayer {
       const ev = evs[this.ei++];
       if (ev[1] === 'o') Object.assign(this.m.outputs, ev[2]);
       else if (ev[1] === 'p') this.m.press(ev[2], ev[3]);
+      else if (ev[1] === 'v') Object.assign(this.vars, ev[2]);
       for (const cb of this.listeners) { try { cb(ev); } catch (e) { console.error(e); } }
     }
   }

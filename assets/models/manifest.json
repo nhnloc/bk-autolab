@@ -2272,6 +2272,356 @@
      1635.0
     ]
    }
+  },
+  "furnace": {
+   "file": "furnace.glb",
+   "title": "L\u00f2 \u0111i\u1ec7n tr\u1edf F-101 \u2014 \u0111i\u1ec1u khi\u1ec3n nhi\u1ec7t \u0111\u1ed9",
+   "accent": "#C0562B",
+   "bbox": [
+    [
+     -0.2,
+     -0.016,
+     -0.7
+    ],
+    [
+     2.6,
+     2.336,
+     0.9
+    ]
+   ],
+   "bboxUnits": "m (three.js, Y-up)",
+   "bboxFC": [
+    [
+     -200.0,
+     -900.0,
+     -16.0
+    ],
+    [
+     2600.0,
+     700.0,
+     2336.0
+    ]
+   ],
+   "camera": {
+    "pos": [
+     -0.651,
+     2.653,
+     3.309
+    ],
+    "target": [
+     1.2,
+     0.925,
+     0.1
+    ],
+    "fov": 45.0
+   },
+   "triangles": 16928,
+   "bytes": 667032,
+   "nodes": {
+    "out_TY101": {
+     "type": "output",
+     "tag": "TY101",
+     "color": "#ff5a1f"
+    },
+    "door": {
+     "type": "translate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": 720.0
+    },
+    "sen_ZSC103": {
+     "type": "sensor"
+    },
+    "sen_TSHH102": {
+     "type": "sensor"
+    },
+    "fan": {
+     "type": "rotate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": 360,
+     "continuous": true
+    },
+    "display_T": {
+     "type": "static",
+     "role": "display",
+     "tag": "T",
+     "digits": 4,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      380.0,
+      120.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "display_SP": {
+     "type": "static",
+     "role": "display",
+     "tag": "SP",
+     "digits": 4,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      380.0,
+      120.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "static_lamp_green": {
+     "type": "lamp",
+     "color": "green",
+     "signal": "H_Run"
+    },
+    "static_lamp_amber": {
+     "type": "lamp",
+     "color": "amber",
+     "signal": "H_Ready"
+    },
+    "static_lamp_red": {
+     "type": "lamp",
+     "color": "red",
+     "signal": "H_Fault"
+    }
+   },
+   "refs": {
+    "cavityFC": [
+     [
+      560.0,
+      -420.0,
+      640.0
+     ],
+     [
+      1240.0,
+      300.0,
+      1300.0
+     ]
+    ],
+    "doorTravel": 720.0
+   }
+  },
+  "pressure": {
+   "file": "pressure.glb",
+   "title": "Tr\u1ea1m kh\u00ed n\u00e9n \u2014 \u0111i\u1ec1u khi\u1ec3n \u00e1p su\u1ea5t",
+   "accent": "#1F6FB2",
+   "bbox": [
+    [
+     -0.15,
+     -0.016,
+     -1.35
+    ],
+    [
+     3.9,
+     2.0,
+     0.8
+    ]
+   ],
+   "bboxUnits": "m (three.js, Y-up)",
+   "bboxFC": [
+    [
+     -150.0,
+     -800.0,
+     -16.0
+    ],
+    [
+     3900.0,
+     1350.0,
+     2000.0
+    ]
+   ],
+   "camera": {
+    "pos": [
+     -0.418,
+     3.084,
+     3.7
+    ],
+    "target": [
+     1.875,
+     0.79,
+     -0.275
+    ],
+    "fov": 45.0
+   },
+   "triangles": 46176,
+   "bytes": 1267700,
+   "nodes": {
+    "rotor": {
+     "type": "rotate",
+     "axisFC": [
+      1,
+      0,
+      0
+     ],
+     "travel": 360,
+     "continuous": true,
+     "follow": "fan",
+     "ratio": 3
+    },
+    "fan": {
+     "type": "rotate",
+     "axisFC": [
+      0,
+      1,
+      0
+     ],
+     "travel": 360,
+     "continuous": true
+    },
+    "display_P": {
+     "type": "static",
+     "role": "display",
+     "tag": "P",
+     "digits": 4,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      300.0,
+      100.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "display_S": {
+     "type": "static",
+     "role": "display",
+     "tag": "S",
+     "digits": 4,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      300.0,
+      100.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "static_lamp_green": {
+     "type": "lamp",
+     "color": "green",
+     "signal": "H_Run"
+    },
+    "static_lamp_amber": {
+     "type": "lamp",
+     "color": "amber",
+     "signal": "H_Press"
+    },
+    "static_lamp_red": {
+     "type": "lamp",
+     "color": "red",
+     "signal": "H_Fault"
+    },
+    "needle_P": {
+     "type": "rotate",
+     "axisFC": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "travel": -270,
+     "zeroDeg": 225,
+     "range": [
+      0,
+      10
+     ],
+     "unit": "bar"
+    },
+    "sen_PSHH203": {
+     "type": "sensor"
+    },
+    "btn_Receiver": {
+     "type": "rotate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": -90,
+     "kind": "latching"
+    },
+    "btn_Demand": {
+     "kind": "latching"
+    }
+   },
+   "refs": {
+    "vesselFC": [
+     2050.0,
+     0,
+     940.0
+    ],
+    "receiverAxisFC": [
+     [
+      2350.0,
+      900.0,
+      520.0
+     ],
+     [
+      3350.0,
+      900.0,
+      520.0
+     ]
+    ],
+    "headerZ": 950.0
+   }
   }
  }
 }

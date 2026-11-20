@@ -61,6 +61,7 @@ export class Furnace extends Machine {
     this.delay = new DelayLine(DEAD, AMB, 10);
     this.u = 0; this.uF = 0; this.tripped = false; this.overTemp = false; this.energy = 0;
     this.ssr = new SwitchCounter(); this.doorWarned = false; this.doorHeatMs = 0;
+    this.doorPos = 0; this.fanAng = 0;
     this.trend?.clear();
   }
 
@@ -85,6 +86,11 @@ export class Furnace extends Machine {
     if (p.Charge && !this._charged) { this.Tc -= (this.Tc - AMB) * 0.25; this._charged = true; this.log('Nạp mẻ hàng nguội: nhiệt độ buồng lò giảm đột ngột (nhiễu tải)', 'info'); }
     if (!p.Charge) this._charged = false;
 
+    // cửa nâng (≈ 3 s hết hành trình) và quạt K-104 (cho mô hình 3D)
+    this.doorPos += Math.max(-dt / 3000, Math.min(dt / 3000, (p.Door ? 1 : 0) - this.doorPos));
+    this.fanSpd = lag(this.fanSpd || 0, this.act('FAN104') ? 1 : 0, dt, 1500);
+    this.fanAng = (this.fanAng + this.fanSpd * dt * 0.004) % 1;
+
     // Gia nhiệt khi cửa mở: lãng phí năng lượng, nguy hiểm cho người vận hành
     if (p.Door && u > 0.05) {
       this.doorHeatMs += dt;
@@ -93,7 +99,7 @@ export class Furnace extends Machine {
 
     // ---- bảo vệ quá nhiệt phần cứng ----
     if (this.Tc >= TRIP && !this.tripped) {
-      this.tripped = true; this.stats.defects++; this.effect('smoke', 'furnace', 6000, 0.8);
+      this.tripped = true; this.stats.defects++; this.effect('smoke', 'chamber', 6000, 0.8);
       this.log('Cầu chì nhiệt phần cứng tác động ở 990 °C — PLC đã không cắt dây đốt khi TSHH-102 báo quá nhiệt', 'error');
     }
     if (this.tripped && p.Reset && this.Tc < 900) { this.tripped = false; this.log('Đã reset cầu chì nhiệt', 'info'); }
@@ -115,7 +121,14 @@ export class Furnace extends Machine {
   /** Đọc biến trong PLC (để vẽ xu hướng SP/PV); undefined nếu chưa có. */
   readPlc(op) { const v = this.plc?.read?.(op); return typeof v === 'number' && Number.isFinite(v) ? v : undefined; }
 
-  fxState() { return this.Tc > 300 ? [{ id: 'heat', type: 'heat', at: 'furnace', intensity: Math.min(1, (this.Tc - 300) / 600), age: 0 }] : []; }
+  fxState() { return this.Tc > 300 ? [{ id: 'heat', type: 'heat', at: 'chamber', intensity: Math.min(1, (this.Tc - 300) / 600), age: 0 }] : []; }
+
+  visualParts() {
+    const p = this.visualBase();
+    p.door = this.doorPos;
+    p.fan = this.fanAng;
+    return p;
+  }
 
   getVisual() {
     const v = super.getVisual();
@@ -126,6 +139,7 @@ export class Furnace extends Machine {
       { id: 'U', label: 'Công suất', value: Math.round(this.uF * 100), unit: '%', digits: 3 },
       { id: 'N', label: 'Đóng/cắt SSR mỗi phút', value: this.ssr.perMin, unit: '', digits: 4 },
     ];
+    v.outs.TY101 = this.u > 0.02;   // dây đốt phát sáng theo công suất thực (SSR hoặc thyristor)
     v.trend = this.trend.view();
     v.process = {
       T: this.Tc, Tm: this.Tm, Th: this.Th, u: this.u, uAvg: this.uF, door: !!this.panel.Door,

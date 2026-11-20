@@ -28,7 +28,8 @@ export async function openDemo({ labId, title }) {
     trace = await r.json();
   } catch (e) { toast(t('demo.loadErr') + ' ' + (e.message || e), 'err'); return; }
 
-  let player = null, mv = null, playing = false, speed = 1, ended = false;
+  let player = null, mv = null, playing = false, speed = trace.speed || 1, ended = false;
+  const quiet = new Set(trace.quiet || []);
   const io = (() => { const { inputs, outputs } = machineIo(new DemoPlayer(trace).m.def); return new Map([...inputs, ...outputs].map((x) => [x.tag, x])); })();
 
   /* ---------- Nhật ký diễn biến ---------- */
@@ -47,6 +48,7 @@ export async function openDemo({ labId, title }) {
       if (ev[3] || b?.kind === 'momentary') addLog(ms, 'press', icon('bolt', { size: 12 }), ' ', t(ev[3] ? 'demo.press' : 'demo.release', { id: b?.label || ev[2] }));
     } else if (ev[1] === 'o') {
       for (const [tag, v] of Object.entries(ev[2])) {
+        if (quiet.has(tag) || typeof v !== 'boolean') continue;   // PWM / analog: xem trên đồ thị
         const x = io.get(tag);
         const on = typeof v === 'boolean' ? v : v !== 0;
         addLog(ms, 'out ' + (on ? 'on' : 'off'), h('span.led.out', { class: on ? 'on' : '' }), ' ',
@@ -59,7 +61,7 @@ export async function openDemo({ labId, title }) {
   const btnPlay = h('button.btn.primary', { type: 'button', onclick: () => setPlaying(!playing) });
   const btnRestart = h('button.btn', { type: 'button', title: t('demo.restart'), 'aria-label': t('demo.restart'), onclick: () => { restart(); setPlaying(true); } }, icon('reset', { size: 15 }));
   const seg = h('div.seg.sm', { role: 'group', 'aria-label': t('demo.speed'), title: t('demo.speed') },
-    ...[0.5, 1, 2, 4].map((v) => h('button.seg-btn', { type: 'button', 'aria-pressed': String(v === speed), dataset: { v }, onclick: () => {
+    ...[0.5, 1, 2, 4, ...(trace.speed > 4 || trace.durMs > 150000 ? [10, 20] : [])].map((v) => h('button.seg-btn', { type: 'button', 'aria-pressed': String(v === speed), dataset: { v }, onclick: () => {
       speed = v; seg.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === v)));
     } }, `${v}×`)));
   const range = h('input.demo-range', { type: 'range', min: 0, max: trace.durMs, step: 100, value: 0, 'aria-label': t('demo.seek') });

@@ -58,7 +58,7 @@ export class Pressure extends Machine {
 
   init() {
     this.rand = rng(202);
-    this.P = 0; this.Pm = 0; this.speed = 0; this.phase = 0;
+    this.P = 0; this.Pm = 0; this.speed = 0; this.phase = 0; this.fanAng = 0;
     this.starts = new SwitchCounter(); this.shortWarnAt = -1e9; this.psvOpen = false; this.vent = 0;
     this.trend?.clear();
   }
@@ -86,6 +86,8 @@ export class Pressure extends Machine {
     this.vent = this.psvOpen ? 0.6 * (this.P - (PSV - 0.6)) : 0;
     this.P = Math.max(0, this.P + ((qIn - qOut - Math.max(0, this.vent)) / C) * (dt / 1000));
 
+    this.fanAng = (this.fanAng + this.speed * dt * 0.0025) % 1;
+
     // ---- cảm biến: nhiễu xung theo tốc độ trục vít + nhiễu trắng ----
     this.phase += (2 * Math.PI * (9 + 14 * this.speed) * dt) / 1000;
     const big = this.faults.pulsation || p.NoDamper ? 5 : 1;
@@ -97,6 +99,13 @@ export class Pressure extends Machine {
     this.inputs.PSHH203 = !(this.P >= PSHH || p.TestPSHH);
 
     this.trend.step(dt, () => ({ P: this.P, SP: this.readPlc('"Ctrl".SP') ?? 0, PV: this.readPlc('"Ctrl".PV') ?? 0, S: this.speed * 100 }));
+  }
+
+  visualParts() {
+    const p = this.visualBase();
+    p.fan = this.fanAng;
+    p.needle_P = Math.min(10, Math.max(0, this.Pm)) / 10;
+    return p;
   }
 
   readPlc(op) { const v = this.plc?.read?.(op); return typeof v === 'number' && Number.isFinite(v) ? v : undefined; }

@@ -3,6 +3,7 @@ import { h } from '../dom.js';
 import { t } from '../i18n.js';
 import { trText } from '../loc.js';
 import { split } from '../components/ui.js';
+import { storage } from '../store.js';
 import { machineIo } from '../engine.js';
 import { MachineViewer } from '../../scene/viewer.js';
 import { Fallback2D } from '../../scene/fallback2d.js';
@@ -32,25 +33,41 @@ export function createMachineView({ m, getPlc, allowOverride = false, readOnlyPa
   const inputTags = ioList.inputs.map((x) => x.tag);
   const opts = { machineId: m.def?.id || m.id, inputTags };
   let viewer;
-  // Hệ điều khiển quá trình (lò nhiệt, áp suất): sơ đồ P&ID động thay cho mô hình 3D.
-  if (m.def?.view === 'pid') { viewer = new PidView(host, opts); views.hidden = true; viewer.onPick = (tag) => locate([...ioList.inputs, ...ioList.outputs].find((r) => r.tag === tag) || null, 'pin'); }
-  else if (hasWebGL()) { try { viewer = new MachineViewer(host, opts); } catch (e) { console.info('[viewer] WebGL error, using the 2D diagram:', e?.message); viewer = null; } }
-  if (!viewer) { host.replaceChildren(); viewer = new Fallback2D(host, opts); views.hidden = true; }
-  viewer.setSource(() => { lastVisual = m.getVisual(); return lastVisual; });
-  viewer.getOutputs = () => m.outputs;
-  // Nút btn_<ID> trên mô hình 3D: nhấn nhả (momentary) hoặc mỗi click đảo trạng thái (latching/selector).
-  if (!readOnlyPanel) viewer.setButtonHandler?.({
-    press: (id, down) => { m.press(id, down); op.refresh(); },
-    kindOf: (id) => m.def?.buttons?.find((b) => b.id === id)?.kind, // không có → viewer dùng `kind` trong manifest, rồi 'momentary'
-    has: (id) => !!m.def?.buttons?.some((b) => b.id === id),
-  });
-  viewer.load().then(() => { stage.querySelector('.viewer-loading')?.remove(); badge.hidden = !viewer.isPlaceholder; }).catch((e) => console.warn(e));
+  let hover = null, pinned = null, shown;   // I/O đang được chỉ vị trí (xem locate)
+  // Hệ điều khiển quá trình (lò nhiệt, áp suất): chọn sơ đồ P&ID động hoặc mô hình 3D (nhớ lựa chọn).
+  const isProcess = m.def?.view === 'pid';
+  const modeBtns = isProcess ? h('div.seg.sm.view-mode', { role: 'group', 'aria-label': t('mv.mode') },
+    ...[['pid', 'P&ID'], ['3d', '3D']].map(([id, l]) => h('button.seg-btn', { type: 'button', dataset: { id }, onclick: () => makeViewer(id) }, l))) : null;
+  if (modeBtns) stage.append(modeBtns);
+  function makeViewer(kind) {
+    if (viewer) { try { viewer.dispose(); } catch { /* bỏ qua */ } host.replaceChildren(); }
+    viewer = null;
+    views.hidden = false;
+    if (kind === 'pid') {
+      viewer = new PidView(host, opts); views.hidden = true;
+      viewer.onPick = (tag) => locate([...ioList.inputs, ...ioList.outputs].find((r) => r.tag === tag) || null, 'pin');
+    } else if (hasWebGL()) { try { viewer = new MachineViewer(host, opts); } catch (e) { console.info('[viewer] WebGL error, using the 2D diagram:', e?.message); viewer = null; } }
+    if (!viewer) { host.replaceChildren(); viewer = new Fallback2D(host, opts); views.hidden = true; }
+    viewer.setSource(() => { lastVisual = m.getVisual(); return lastVisual; });
+    viewer.getOutputs = () => m.outputs;
+    // Nút btn_<ID> trên mô hình 3D: nhấn nhả (momentary) hoặc mỗi click đảo trạng thái (latching/selector).
+    if (!readOnlyPanel) viewer.setButtonHandler?.({
+      press: (id, down) => { m.press(id, down); op?.refresh(); },
+      kindOf: (id) => m.def?.buttons?.find((b) => b.id === id)?.kind, // không có → viewer dùng `kind` trong manifest, rồi 'momentary'
+      has: (id) => !!m.def?.buttons?.some((b) => b.id === id),
+    });
+    if (!stage.querySelector('.viewer-loading')) stage.append(h('div.viewer-loading', t('mv.loading')));
+    const v = viewer;
+    v.load().then(() => { stage.querySelector('.viewer-loading')?.remove(); badge.hidden = !v.isPlaceholder; }).catch((e) => console.warn(e));
+    if (modeBtns) { modeBtns.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === kind))); storage.set('bk.processView', kind); }
+    if (shown) { const s = shown; shown = undefined; locate(s); }
+  }
+  makeViewer(isProcess ? storage.get('bk.processView', 'pid') : '3d');
 
   const op = createOperatorPanel({ m, getVisual, readOnly: readOnlyPanel });
   const io = createIoPanel({ m, getPlc, allowOverride, forced: ioForced, onLocate: (x, mode) => locate(x, mode) });
 
   /* ---- Chỉ vị trí thiết bị của một I/O trên mô hình: rê chuột (hover) hoặc bấm để ghim (pin) ---- */
-  let hover = null, pinned = null, shown;
   function locate(x, mode = 'hover') {
     if (mode === 'pin') pinned = x && pinned?.addr !== x.addr ? x : null;
     else hover = x;
@@ -82,7 +99,7 @@ export function createMachineView({ m, getPlc, allowOverride = false, readOnlyPa
   window.addEventListener('bk-theme', onTheme);
 
   return {
-    el, viewer, getVisual, locate,
+    el, get viewer() { return viewer; }, getVisual, locate,
     clearForces: () => io.clearForces(),
     /** Chỉ vị trí theo tag (từ bảng I/O của phần hướng dẫn…). */
     locateTag(tag, mode) { const x = [...ioList.inputs, ...ioList.outputs].find((r) => r.tag === tag); locate(x || null, mode); },

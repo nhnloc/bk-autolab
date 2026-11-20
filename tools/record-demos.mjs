@@ -28,6 +28,8 @@ const generic = (runMs) => async (s) => {
   await s.run(3000);
 };
 
+const PROCESS_SCRIPTS = (await import('./demo-process.mjs')).PROCESS_SCRIPTS;
+
 const SCRIPTS = {
   L01: async (s) => {
     await s.run(800);
@@ -72,6 +74,7 @@ const SCRIPTS = {
     await s.press('Stop', 150); await s.run(3000);
   },
   L04: generic(90000),
+  ...PROCESS_SCRIPTS,
   L18P: generic(150000),
 };
 
@@ -98,6 +101,18 @@ async function record(lab) {
       if (Object.keys(d).length) events.push([k, 'o', d]);
       step(dt, t); k++;
     };
+    // Biến PLC cần cho hiển thị khi phát lại (máy quá trình): ghi mỗi 100 ms khi đổi
+    const vops = m.def.view === 'pid' ? ['"Ctrl".SP', '"Ctrl".PV', '"Ctrl".OUT'] : [];
+    const lastV = {};
+    const step2 = m.step;
+    m.step = (dt, t) => {
+      if (vops.length && k % 100 === 0) {
+        const d = {};
+        for (const op of vops) { const v = plc.read(op); const r = typeof v === 'number' ? +v.toFixed(3) : undefined; if (r !== undefined && r !== lastV[op]) { d[op] = r; lastV[op] = r; } }
+        if (Object.keys(d).length) events.push([k, 'v', d]);
+      }
+      step2(dt, t);
+    };
     const press = m.press.bind(m);
     m.press = (id, down) => { events.push([k, 'p', id, !!down]); press(id, down); };
     const s = {
@@ -105,12 +120,20 @@ async function record(lab) {
       press: async (id, ms = 200) => { m.press(id, true); plc.runFor(ms); m.press(id, false); },
       hold: (id, on) => m.press(id, on),
       note: (vi, en) => events.push([k, 'n', N(vi, en)]),
+      write: (op, v) => plc.write(op, v),
+      quiet: (tags) => { quiet = tags; },
+      speed: (x) => { speed = x; },
     };
+    let quiet = null, speed = null;
+    // trạng thái ban đầu theo bài (van HV-202, bộ giảm chấn…) — ghi thành thao tác nút để phát lại y hệt
+    for (const [id, on] of Object.entries(lab.setup || {})) if (!!m.panel[id] !== !!on) { m.press(id, true); m.press(id, false); }
     const g = lab.grading;
     await (SCRIPTS[lab.id] || generic(Math.min(g.runMs || 45000, 60000)))(s);
     plc.stop();
     plc.runFor(1); // ghi lại việc tắt đầu ra khi STOP
     const trace = { v: 1, lab: lab.id, machineId: lab.machineId, seed, stepMs: plc.opts.physicsStepMs, durMs: k * plc.opts.physicsStepMs, events };
+    if (quiet) trace.quiet = quiet;     // đầu ra đổi liên tục (PWM, analog): không ghi vào nhật ký diễn biến
+    if (speed) trace.speed = speed;     // tốc độ phát mặc định (quá trình chậm)
     return { trace, m };
   } finally { Math.random = orig; }
 }

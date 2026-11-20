@@ -240,3 +240,4 @@ div.io-row[tabindex]:hover { background: var(--panel-3); }
 .sim-speed { display: inline-flex; align-items: center; gap: 4px; }
 .sim-speed select { height: 28px; }
 .pid-inner { font-size: 12px; font-weight: 600; fill: #fff; opacity: .85; }
+.view-mode { position: absolute; top: 8px; right: 8px; z-index: 3; background: color-mix(in srgb, var(--panel) 85%, transparent); }
