@@ -14,7 +14,7 @@ export const PARTS = withTitle([
   { id: 3, weeks: '10–11' },
   { id: 4, weeks: '12–13' },
   { id: 5, weeks: '14–15' },
-  { id: 6, weeks: '16–18' },
+  { id: 6, weeks: '16–20' },
 ], 'part.');
 
 /** machineId = null → lab chưa có máy mô phỏng ở giai đoạn này. */
@@ -47,8 +47,12 @@ export const COURSE = withTitle([
   { id: 'L24', part: 6, week: 17, level: 3, machineId: 'pressure' },
   { id: 'L25', part: 6, week: 18, level: 3, machineId: 'pressure' },
   { id: 'L26', part: 6, week: 18, level: 4, machineId: 'furnace' },
+  { id: 'L27', part: 6, week: 19, level: 2, machineId: 'tank' },
+  { id: 'L28', part: 6, week: 19, level: 3, machineId: 'tank' },
+  { id: 'L29', part: 6, week: 20, level: 3, machineId: 'tank' },
+  { id: 'L30', part: 6, week: 20, level: 4, machineId: 'tank' },
 ], 'course.');
 
-export const MACHINE_IDS = ['trainer', 'motor', 'stardelta', 'counter', 'feeder', 'escapement', 'diverter', 'erector', 'sealer', 'pickplace', 'indexer', 'palletizer', 'furnace', 'pressure'];
+export const MACHINE_IDS = ['trainer', 'motor', 'stardelta', 'counter', 'feeder', 'escapement', 'diverter', 'erector', 'sealer', 'pickplace', 'indexer', 'palletizer', 'furnace', 'pressure', 'tank'];
 /** Tên máy theo ngôn ngữ hiện tại: MACHINE_TITLES[id]. */
 export const MACHINE_TITLES = Object.defineProperties({}, Object.fromEntries(MACHINE_IDS.map((id) => [id, { get: () => t('machine.' + id), enumerable: true }])));

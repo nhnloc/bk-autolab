@@ -12,7 +12,7 @@ importlib.reload(lib)
 
 ORDER = ['feeder', 'escapement', 'diverter', 'erector', 'sealer', 'pickplace', 'indexer', 'palletizer',
          'trainer', 'motor', 'stardelta', 'counter',   # P1 (CONTRACT-P1)
-         'furnace', 'pressure']                       # P6 (process control)
+         'furnace', 'pressure', 'tank']               # P6 (process control)
 
 
 def main(ids=None):

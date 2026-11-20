@@ -13,8 +13,9 @@ import { StarDelta } from './machines/stardelta.js';
 import { Counter } from './machines/counter.js';
 import { Furnace } from './machines/furnace.js';
 import { Pressure } from './machines/pressure.js';
+import { Tank } from './machines/tank.js';
 
-const CLASSES = { trainer: Trainer, motor: Motor, stardelta: StarDelta, counter: Counter, feeder: Feeder, escapement: Escapement, diverter: Diverter, erector: Erector, sealer: Sealer, pickplace: PickPlace, indexer: Indexer, palletizer: Palletizer, furnace: Furnace, pressure: Pressure };
+const CLASSES = { trainer: Trainer, motor: Motor, stardelta: StarDelta, counter: Counter, feeder: Feeder, escapement: Escapement, diverter: Diverter, erector: Erector, sealer: Sealer, pickplace: PickPlace, indexer: Indexer, palletizer: Palletizer, furnace: Furnace, pressure: Pressure, tank: Tank };
 
 export function createMachine(id) {
   const C = CLASSES[id];

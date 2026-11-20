@@ -59,14 +59,18 @@ node tests/part1-neg.test.mjs    # chương trình sai điển hình Phần 1 ph
 | L24 | Trạm khí nén: P, PI, PD với biến tần (vòng nhanh) |
 | L25 | Trạm khí nén: PID + lọc thông thấp rời rạc, chồng phổ |
 | L26 | Lò điện trở: nhận dạng FOPDT, chỉnh định và rời rạc hóa PID |
+| L27 | Bồn chứa: mức ON/OFF có vùng trễ với bơm và van |
+| L28 | Bồn chứa: vòng PI lưu lượng nhanh với van điều khiển |
+| L29 | Bồn chứa: mức — quá trình tích phân, bộ P và PI |
+| L30 | Bồn chứa: điều khiển tầng mức → lưu lượng |
 
 ### Phần 6 — Điều khiển quá trình
 
-Hai hệ quá trình (`furnace`, `pressure`) có hai kiểu hiển thị, chuyển bằng nút **P&ID / 3D** ở góc khung máy: **sơ đồ P&ID động** (ký hiệu ISA-5.1, `src/scene/pid.js`) và **mô hình 3D** dựng bằng FreeCAD (`tools/freecad/furnace.py`, `pressure.py`: cửa lò nâng, dây đốt phát sáng theo công suất, quạt, kim áp kế, van HV-202 / XV-206 bấm được trên mô hình), kèm đồ thị xu hướng SP/PV/đầu ra. **Chạy thử mẫu** có cho cả 6 bài (kịch bản trong `tools/demo-process.mjs`; băng ghi lưu thêm biến PLC SP/PV/OUT để vẽ đồ thị khi phát lại). Lò nhiệt là quá trình chậm (τ ≈ 70 s, θ ≈ 10 s), trạm khí nén là quá trình nhanh (τ ≈ 2 s khi đóng HV-202). Thanh công cụ có **Tốc độ mô phỏng ×1…×20** cho quá trình chậm.
+Ba hệ quá trình (`furnace`, `pressure`, `tank` — bồn chứa mức/lưu lượng) có hai kiểu hiển thị, chuyển bằng nút **P&ID / 3D** ở góc khung máy: **sơ đồ P&ID động** (ký hiệu ISA-5.1, `src/scene/pid.js`) và **mô hình 3D** dựng bằng FreeCAD (`tools/freecad/furnace.py`, `pressure.py`, `tank.py` — cột nước trong vỏ bồn trong suốt dâng theo mức; cửa lò nâng, dây đốt phát sáng theo công suất, quạt, kim áp kế, van HV-202 / XV-206 bấm được trên mô hình), kèm đồ thị xu hướng SP/PV/đầu ra. **Chạy thử mẫu** có cho cả 6 bài (kịch bản trong `tools/demo-process.mjs`; băng ghi lưu thêm biến PLC SP/PV/OUT để vẽ đồ thị khi phát lại). Lò nhiệt là quá trình chậm (τ ≈ 70 s, θ ≈ 10 s), trạm khí nén là quá trình nhanh (τ ≈ 2 s khi đóng HV-202). Thanh công cụ có **Tốc độ mô phỏng ×1…×20** cho quá trình chậm.
 
 - Bộ điều khiển đặt trong **OB ngắt theo chu kỳ (OB30..38)** — chỉnh **Chu kỳ ngắt** ở đầu khối; thêm khối OB → chọn *Cyclic interrupt*.
 - Quy ước chấm: DB `"Ctrl"` (SP, PV, OUT, Ts, Kp, Ti, Td, Tf…). Bộ chấm ghi `"Ctrl".SP`, đo vọt lố, thời gian xác lập, sai lệch tĩnh, nhiễu đầu ra, kiểm tra `"Ctrl".Ts` khớp chu kỳ OB30, liên động an toàn.
-- Nội dung: `src/labs/process.js` (bài lab + kịch bản chấm), `src/labs/lecturesProcess.js` (bài giảng), bản dịch `src/i18n/en/process.js`, `src/i18n/en/lecturesProcess.js`.
+- Nội dung: `src/labs/process.js`, `src/labs/processLevel.js` (L27–L30) (bài lab + kịch bản chấm), `src/labs/lecturesProcess.js` (bài giảng), bản dịch `src/i18n/en/process.js`, `src/i18n/en/lecturesProcess.js`.
 
 ## Cấu trúc
 

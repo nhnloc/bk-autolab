@@ -1,6 +1,7 @@
 // Nội dung các bài lab giai đoạn này (nhóm A + B1, B4) và hàm tạo project.
 import { MACHINES } from '../sim/index.js';
 import { PROCESS_LABS, processStarter } from './process.js';
+import { LEVEL_LABS } from './processLevel.js';
 // Lời giải tham khảo KHÔNG nằm trong repo/web: đặt ở bk-autolab/private/solutions.js (đã .gitignore) trên máy giảng viên.
 let SOL = null;
 export async function loadSolutions() {
@@ -312,6 +313,7 @@ export const LABS = [
     grading: { runMs: 150000, minGood: 1 },
   },
   ...PROCESS_LABS,
+  ...LEVEL_LABS,
 ];
 
 export const LAB_BY_ID = Object.fromEntries(LABS.map((l) => [l.id, l]));

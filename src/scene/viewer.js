@@ -126,6 +126,8 @@ export class MachineViewer {
       // Cắt hình phía trên cao độ Z (FreeCAD mm): manifest dùng clipAboveZFC, placeholder cũ dùng clipZ.
       const clip = d.clipAboveZFC ?? d.clipZ;
       if (clip !== undefined && Number.isFinite(+clip)) this.clipAbove(o, +clip);
+      // Cắt hình phía dưới cao độ Z (vd. cột nước trong bồn: phần dưới đáy bồn bị ẩn khi mức thấp).
+      if (d.clipBelowZFC !== undefined && Number.isFinite(+d.clipBelowZFC)) this.clipAbove(o, +d.clipBelowZFC, true);
       if (d.role === 'display' || name === 'display') this.setupDisplay(o, d);
       if (type === 'translate' || type === 'rotate') {
         // follow/ratio: node quay theo node khác (vd. flywheel = pulley × 0.3053)
@@ -201,9 +203,9 @@ export class MachineViewer {
     this.outLamps.set(o.name, { tag, mats, base: mats.map((m) => m.color.clone()), lit, on: null });
   }
   /** Ẩn phần hình học phía trên cao độ Z (mm FreeCAD) — dùng cho cửa cuốn. */
-  clipAbove(o, zFC) {
-    // Mặt phẳng theo toạ độ thế giới: giữ phần y ≤ zFC/1000 (máy đặt tại gốc, Z FreeCAD → Y three).
-    const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), zFC / 1000);
+  clipAbove(o, zFC, below = false) {
+    // Mặt phẳng theo toạ độ thế giới: giữ phần y ≤ zFC/1000 (below: giữ y ≥ zFC/1000). Máy đặt tại gốc, Z FreeCAD → Y three.
+    const plane = below ? new THREE.Plane(new THREE.Vector3(0, 1, 0), -zFC / 1000) : new THREE.Plane(new THREE.Vector3(0, -1, 0), zFC / 1000);
     const clipMat = (m) => { const c = m.clone(); c.clippingPlanes = [plane]; c.clipShadows = true; return c; };
     o.traverse((c) => { if (c.isMesh && c.material) c.material = Array.isArray(c.material) ? c.material.map(clipMat) : clipMat(c.material); });
     this.clipPlanes = [...(this.clipPlanes || []), plane];

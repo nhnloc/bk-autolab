@@ -241,3 +241,7 @@ div.io-row[tabindex]:hover { background: var(--panel-3); }
 .sim-speed select { height: 28px; }
 .pid-inner { font-size: 12px; font-weight: 600; fill: #fff; opacity: .85; }
 .view-mode { position: absolute; top: 8px; right: 8px; z-index: 3; background: color-mix(in srgb, var(--panel) 85%, transparent); }
+
+.pid-water { fill: #4f9fdc; opacity: .75; stroke: none; }
+.pid-on .pid-fill { fill: color-mix(in srgb, var(--accent) 35%, var(--panel)); }
+.pid-click.off .pid-sym { stroke: var(--faint); }

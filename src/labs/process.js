@@ -7,7 +7,7 @@
 /* Project khởi đầu                                                    */
 /* ------------------------------------------------------------------ */
 
-const F = (name, type, init, comment = '') => ({ name, type, init: init === undefined ? '' : String(init), comment });
+export const F = (name, type, init, comment = '') => ({ name, type, init: init === undefined ? '' : String(init), comment });
 
 const FURNACE_BASE = `// ===== Viết sẵn (đã làm ở L21): chuẩn hóa TT-101, chạy/dừng, an toàn =====
 "Ctrl".PV := SCALE_X(MIN := 0.0, VALUE := NORM_X(MIN := 0, VALUE := "TT101", MAX := 27648), MAX := 1000.0);
@@ -130,7 +130,7 @@ IF "Ctrl".Run AND "ZSC103" THEN "TY101A" := REAL_TO_INT("Ctrl".OUT * 276.48); EL
 
 /** Project khởi đầu cho một bài Phần 6 (tags do labs/index.js thêm). */
 export function processStarter(lab, base) {
-  const s = STARTERS[lab.id];
+  const s = lab.starterSpec || STARTERS[lab.id];
   base.blocks = [
     { name: 'Ctrl', type: 'DB', number: 1, fields: s.fields.map((f) => ({ ...f })) },
     ...s.blocks.map((b) => ({ name: b.name, type: 'OB', number: b.number, lang: 'SCL', ...(b.cycleMs ? { cycleMs: b.cycleMs } : {}), source: b.source })),
@@ -143,14 +143,14 @@ export function processStarter(lab, base) {
 /* Công cụ chấm                                                        */
 /* ------------------------------------------------------------------ */
 
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
-const rd = (c, op) => c.plc.read(op);
-const wr = (c, op, v) => { try { c.plc.write(op, v); return true; } catch { return false; } };
-const f1 = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
-const yieldUi = () => (typeof window !== 'undefined' ? new Promise((r) => setTimeout(r, 0)) : null);
+export const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
+export const rd = (c, op) => c.plc.read(op);
+export const wr = (c, op, v) => { try { c.plc.write(op, v); return true; } catch { return false; } };
+export const f1 = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+export const yieldUi = () => (typeof window !== 'undefined' ? new Promise((r) => setTimeout(r, 0)) : null);
 
 /** Chạy ms mili giây, cứ every ms gọi fn() và gom kết quả (nhường giao diện định kỳ). */
-async function record(c, ms, every, fn) {
+export async function record(c, ms, every, fn) {
   const out = []; let k = 0;
   for (let t = 0; t < ms; t += every) {
     c.plc.runFor(every);
@@ -159,15 +159,15 @@ async function record(c, ms, every, fn) {
   }
   return out;
 }
-const mean = (a) => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length);
-const std = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m) ** 2))); };
+export const mean = (a) => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length);
+export const std = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m) ** 2))); };
 
 /** OB ngắt theo chu kỳ và chu kỳ của chúng. */
-function cyclicObs(project) {
+export function cyclicObs(project) {
   return (project?.blocks || []).filter((b) => b.type === 'OB' && ((b.number >= 30 && b.number <= 38) || b.event === 'cyclic')).map((b) => ({ name: b.name, ms: b.cycleMs || 100 }));
 }
 /** Kiểm tra Ts: có OB30.. trong [lo, hi] ms và "Ctrl".Ts (s) khớp chu kỳ OB đó. */
-function checkTs(c, pts, lo, hi, gate = true) {
+export function checkTs(c, pts, lo, hi, gate = true) {
   const obs = cyclicObs(c.project);
   const ts = num(rd(c, '"Ctrl".Ts')) * 1000;
   const ok = obs.some((o) => o.ms >= lo && o.ms <= hi && Math.abs(ts - o.ms) <= Math.max(1, o.ms * 0.02));
@@ -175,9 +175,9 @@ function checkTs(c, pts, lo, hi, gate = true) {
   c.add('ts', `Chu kỳ lấy mẫu phù hợp: OB ngắt chu kỳ ${lo}–${hi} ms và "Ctrl".Ts khớp`, pts, gate && ok, ok ? '' : `OB ngắt chu kỳ: ${list}; "Ctrl".Ts = ${f1(ts / 1000, 3)} s`);
 }
 
-async function startRun(c) { await c.press('Start', 200); }
+export async function startRun(c) { await c.press('Start', 200); }
 /** Dừng khẩn: mọi đầu ra tắt, nhả không tự chạy lại. */
-async function estopCheck(c, pts, gate, analog) {
+export async function estopCheck(c, pts, gate, analog) {
   await startRun(c); await c.run(1500);
   c.m.press('EStop', true); await c.run(100);
   const outs = c.m.def.ioMap.outputs.filter((o) => o.tag !== 'H_Fault');
@@ -282,7 +282,7 @@ async function gradeL22(c) {
 }
 
 /** Phân tích đáp ứng bậc thang: vọt lố (đơn vị kỹ thuật), thời gian xác lập (ms) vào dải ±band, sai lệch tĩnh trung bình đuôi. */
-function stepInfo(series, sp, from, band, dtMs, tailN) {
+export function stepInfo(series, sp, from, band, dtMs, tailN) {
   const dir = Math.sign(sp - from) || 1;
   const over = Math.max(0, Math.max(...series.map((y) => dir * (y - sp))));
   let settle = series.length;

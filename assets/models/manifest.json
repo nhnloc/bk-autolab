@@ -2622,6 +2622,211 @@
     ],
     "headerZ": 950.0
    }
+  },
+  "tank": {
+   "file": "tank.glb",
+   "title": "B\u1ed3n ch\u1ee9a T-301 \u2014 \u0111i\u1ec1u khi\u1ec3n m\u1ee9c v\u00e0 l\u01b0u l\u01b0\u1ee3ng",
+   "accent": "#2F7FB8",
+   "bbox": [
+    [
+     -0.65,
+     -1.58,
+     -1.0
+    ],
+    [
+     3.9,
+     2.7736,
+     0.9
+    ]
+   ],
+   "bboxUnits": "m (three.js, Y-up)",
+   "bboxFC": [
+    [
+     -650.0,
+     -900.0,
+     -1580.0
+    ],
+    [
+     3900.0,
+     1000.0,
+     2773.6
+    ]
+   ],
+   "camera": {
+    "pos": [
+     -1.304,
+     3.3,
+     5.39
+    ],
+    "target": [
+     1.625,
+     0.161,
+     -0.05
+    ],
+    "fov": 45.0
+   },
+   "triangles": 33178,
+   "bytes": 1067860,
+   "nodes": {
+    "pump1": {
+     "type": "rotate",
+     "axisFC": [
+      1,
+      0,
+      0
+     ],
+     "travel": 360,
+     "continuous": true
+    },
+    "display_F": {
+     "type": "static",
+     "role": "display",
+     "tag": "F",
+     "digits": 3,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      120,
+      70
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "stem_FV301": {
+     "type": "translate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": 40
+    },
+    "liquid": {
+     "type": "translate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": 2000.0,
+     "clipBelowZFC": 420.0
+    },
+    "sen_LSL301": {
+     "type": "sensor"
+    },
+    "sen_LSH301": {
+     "type": "sensor"
+    },
+    "sen_LSHH301": {
+     "type": "sensor"
+    },
+    "pump2": {
+     "type": "rotate",
+     "axisFC": [
+      1,
+      0,
+      0
+     ],
+     "travel": 360,
+     "continuous": true
+    },
+    "btn_Drain": {
+     "kind": "latching"
+    },
+    "btn_Demand": {
+     "kind": "latching"
+    },
+    "display_L": {
+     "type": "static",
+     "role": "display",
+     "tag": "L",
+     "digits": 4,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      380.0,
+      120.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "display_SP": {
+     "type": "static",
+     "role": "display",
+     "tag": "SP",
+     "digits": 4,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      380.0,
+      120.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "static_lamp_green": {
+     "type": "lamp",
+     "color": "green",
+     "signal": "H_Run"
+    },
+    "static_lamp_amber": {
+     "type": "lamp",
+     "color": "amber",
+     "signal": "H_Level"
+    },
+    "static_lamp_red": {
+     "type": "lamp",
+     "color": "red",
+     "signal": "H_Fault"
+    }
+   },
+   "refs": {
+    "tankAxisFC": [
+     2100.0,
+     0.0
+    ],
+    "levelZeroZ": 420.0,
+    "levelSpanMM": 2000.0
+   }
   }
  }
 }

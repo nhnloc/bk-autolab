@@ -102,7 +102,7 @@ async function record(lab) {
       step(dt, t); k++;
     };
     // Biến PLC cần cho hiển thị khi phát lại (máy quá trình): ghi mỗi 100 ms khi đổi
-    const vops = m.def.view === 'pid' ? ['"Ctrl".SP', '"Ctrl".PV', '"Ctrl".OUT'] : [];
+    const vops = m.def.view === 'pid' ? ['"Ctrl".SP', '"Ctrl".PV', '"Ctrl".OUT', '"Ctrl".FSP', '"Ctrl".FPV'] : [];
     const lastV = {};
     const step2 = m.step;
     m.step = (dt, t) => {

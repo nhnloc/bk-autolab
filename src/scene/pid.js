@@ -105,6 +105,65 @@ const BUILD = {
     v.append(root);
     return R;
   },
+  tank(v) {
+    const R = {};
+    const root = svg('g');
+    const pump = (x, y) => { const g = svg('g', { transform: `translate(${x} ${y})` }); g.append(svg('circle', { r: 26, class: 'pid-sym pid-fill' }), svg('path', { d: 'M-14,-14 L18,0 L-14,14', class: 'pid-sym' })); return g; };
+    // nguồn → P-301 → FT-301 → FV-301 → bồn
+    root.append(text(48, 404, t('pid.supply'), 'pid-small'), line([[24, 420], [104, 420]], 'pid-proc'));
+    R.P301 = pump(130, 420); root.append(R.P301, text(130, 466, 'P-301', 'pid-tagtxt'));
+    R.vP1 = value(130, 486, 'middle'); root.append(R.vP1);
+    R.supAlarm = text(130, 380, '', 'pid-alarm'); root.append(R.supAlarm);
+    root.append(line([[156, 420], [450, 420], [450, 95], [600, 95], [600, 120]], 'pid-proc'));
+    R.flowIn = line([[156, 420], [450, 420], [450, 95], [600, 95], [600, 120]], 'pid-flow'); root.append(R.flowIn);
+    root.append(svg('rect', { x: 232, y: 410, width: 36, height: 20, class: 'pid-sym pid-fill' }), text(250, 424, 'FE', 'pid-small'));
+    root.append(line([[250, 410], [250, 384]], 'pid-proc thin'));
+    R.FT301 = bubble(250, 360, 'FT', '301'); root.append(R.FT301);
+    R.vFT = value(280, 372); root.append(R.vFT);
+    root.append(line([[250, 336], [250, 287]], 'pid-elec'));
+    R.FIC301 = bubble(250, 260, 'FIC', '301', 'plc'); root.append(R.FIC301);
+    R.vFIC = value(214, 250, 'end'); R.vFIC2 = value(214, 270, 'end'); root.append(R.vFIC, R.vFIC2);
+    root.append(line([[277, 260], [380, 260], [380, 366]], 'pid-data'));
+    R.vFV = value(380, 470, 'middle');
+    root.append(valve(380, 420), line([[380, 411], [380, 384]], 'pid-proc thin'), svg('path', { d: 'M362,384 A18,18 0 0 1 398,384 Z', class: 'pid-sym pid-fill' }));
+    root.append(text(380, 452, 'FV-301', 'pid-tagtxt'), R.vFV);
+    // bồn T-301
+    root.append(svg('rect', { x: 540, y: 120, width: 220, height: 360, rx: 10, class: 'pid-vessel' }));
+    R.water = svg('rect', { x: 543, y: 300, width: 214, height: 177, rx: 6, class: 'pid-water' }); root.append(R.water);
+    R.vL = text(650, 300, '', 'pid-big'); root.append(R.vL, text(650, 322, 'mm', 'pid-small'));
+    root.append(text(650, 500, 'T-301 · ' + t('pid.tank'), 'pid-title'));
+    // công tắc mức (vách trái)
+    const yH = (mm) => 478 - (mm / 2000) * 355;
+    for (const [tag, code, mm] of [['LSHH301', 'LSHH', 1850], ['LSH301', 'LSH', 1600], ['LSL301', 'LSL', 200]]) {
+      const y = yH(mm);
+      root.append(line([[520, y], [540, y]], 'pid-proc thin'));
+      R[tag] = bubble(500, y, code, '301'); R[tag].setAttribute('transform', `translate(500 ${y}) scale(0.8)`); root.append(R[tag]);
+    }
+    // LT-301 → LIC-301 → (tầng) FIC-301
+    root.append(line([[760, 150], [816, 150]], 'pid-proc thin'));
+    R.LT301 = bubble(840, 150, 'LT', '301'); root.append(R.LT301);
+    R.vLT = value(840, 194, 'middle'); root.append(R.vLT);
+    root.append(line([[840, 126], [840, 87]], 'pid-elec'));
+    R.LIC301 = bubble(840, 60, 'LIC', '301', 'plc'); root.append(R.LIC301);
+    R.vLIC = value(806, 26, 'end'); R.vLIC2 = value(806, 44, 'end'); root.append(R.vLIC, R.vLIC2);
+    root.append(line([[813, 60], [250, 60], [250, 233]], 'pid-data'), text(420, 78, t('pid.cascade'), 'pid-small'));
+    // ra: P-302 (tải) và XV-303
+    root.append(line([[650, 480], [650, 515], [734, 515]], 'pid-proc'));
+    R.P302 = svg('g', { class: 'pid-click', 'data-btn': 'Drain' });
+    R.P302.append(pump(760, 515), svg('rect', { x: 730, y: 486, width: 60, height: 58, class: 'pid-hit' }));
+    root.append(R.P302, text(790, 543, 'P-302 · ' + t('pid.drain'), 'pid-tagtxt', 'start'));
+    root.append(line([[786, 515], [930, 515]], 'pid-proc'), svg('path', { d: 'M930,507 L946,515 L930,523 Z', class: 'pid-sym pid-fill' }));
+    R.flowOut = line([[650, 480], [650, 515], [930, 515]], 'pid-flow'); root.append(R.flowOut);
+    root.append(line([[760, 455], [930, 455]], 'pid-proc'), svg('path', { d: 'M930,447 L946,455 L930,463 Z', class: 'pid-sym pid-fill' }));
+    R.XV303 = svg('g', { class: 'pid-click', 'data-btn': 'Demand' });
+    R.xvBody = valve(860, 455);
+    R.XV303.append(R.xvBody, svg('rect', { x: 852, y: 422, width: 16, height: 14, class: 'pid-sym pid-fill' }), line([[860, 436], [860, 446]], 'pid-proc thin'), svg('rect', { x: 836, y: 416, width: 48, height: 52, class: 'pid-hit' }));
+    root.append(R.XV303, text(860, 410, 'XV-303', 'pid-tagtxt'), text(944, 440, t('pid.extra'), 'pid-small', 'end'));
+    R.overflow = text(650, 112, '', 'pid-alarm'); root.append(R.overflow);
+    root.append(legend(24, 30));
+    v.append(root);
+    return R;
+  },
   pressure(v) {
     const R = {};
     const root = svg('g');
@@ -182,10 +241,11 @@ const BUILD = {
 
 /* Tag I/O → phần tử trên bản vẽ */
 const TAG_EL = {
+  tank: { LT301: 'LT301', FT301: 'FT301', FV301: 'vFV', ZT301: 'vFV', P301: 'P301', P301_Fb: 'P301', LSL301: 'LSL301', LSH301: 'LSH301', LSHH301: 'LSHH301', Drain: 'P302', Demand: 'XV303', TestLSHH: 'LSHH301', SupplyDrop: 'P301' },
   furnace: { TT101: 'TT101', TSHH102: 'TSHH102', ZSC103: 'ZSC103', TY101: 'TY101', TY101A: 'TY101', FAN104: 'FAN104', Door: 'door', TestTSHH: 'TSHH102' },
   pressure: { PT201: 'PT201', PSHH203: 'PSHH203', M1_Run: 'SC201', SC201: 'SC201', SI201: 'SC201', M1_Fb: 'SC201', Receiver: 'HV202', Demand: 'XV206', TestPSHH: 'PSHH203' },
 };
-const PICK = { TT101: 'TT101', TIC101: 'TY101', TY101: 'TY101', TSHH102: 'TSHH102', ZSC103: 'ZSC103', FAN104: 'FAN104', PT201: 'PT201', PIC201: 'SC201', SC201: 'SC201', PSHH203: 'PSHH203' };
+const PICK = { TT101: 'TT101', TIC101: 'TY101', TY101: 'TY101', TSHH102: 'TSHH102', ZSC103: 'ZSC103', FAN104: 'FAN104', PT201: 'PT201', PIC201: 'SC201', SC201: 'SC201', PSHH203: 'PSHH203', LT301: 'LT301', LIC301: 'vFV', FT301: 'FT301', FIC301: 'vFV', LSL301: 'LSL301', LSH301: 'LSH301', LSHH301: 'LSHH301' };
 
 export class PidView {
   constructor(container, { machineId } = {}) {
@@ -227,7 +287,7 @@ export class PidView {
     this._raf = requestAnimationFrame(this._loop);
     const dt = Math.min(100, now - this.last); this.last = now;
     const v = this.source?.(); if (!v?.process) return;
-    try { (this.machineId === 'furnace' ? this._furnace : this._pressure).call(this, v, dt); } catch (e) { /* bỏ qua một khung hình */ }
+    try { ({ furnace: this._furnace, pressure: this._pressure, tank: this._tank })[this.machineId]?.call(this, v, dt); } catch (e) { /* bỏ qua một khung hình */ }
   }
   _furnace(v, dt) {
     const p = v.process, R = this.R;
@@ -275,6 +335,30 @@ export class PidView {
     this.flowOut = (this.flowOut || 0) - dt * 0.02 * Math.sqrt(Math.max(0, p.P));
     R.flowOut.style.strokeDashoffset = String(this.flowOut);
     R.flowOut.style.opacity = p.P > 0.1 ? '1' : '0';
+  }
+  _tank(v, dt) {
+    const p = v.process, R = this.R;
+    const k = Math.max(0, Math.min(1, p.h / 2000));
+    R.water.setAttribute('y', String(478 - k * 355)); R.water.setAttribute('height', String(Math.max(0, k * 355 - 1)));
+    R.vL.textContent = fmt(p.h);
+    R.vLT.textContent = `${fmt(p.h)} mm`;
+    R.vFT.textContent = `${fmt(p.q, 1)} L/min`;
+    R.vFV.textContent = `${fmt(p.x * 100)} %`;
+    R.vLIC.textContent = p.sp !== undefined ? `SP ${fmt(p.sp)} mm` : '';
+    R.vLIC2.textContent = p.pv !== undefined ? `PV ${fmt(p.pv)} mm` : '';
+    R.vFIC.textContent = p.fsp !== undefined ? `SP ${fmt(p.fsp, 1)} L/min` : '';
+    R.vFIC2.textContent = p.out !== undefined ? `OUT ${fmt(p.out)} %` : '';
+    R.vP1.textContent = p.pump ? 'RUN' : 'STOP';
+    R.vP1.classList.toggle('warn', !p.pump);
+    R.supAlarm.textContent = p.supplyDrop ? '−35 %' : '';
+    R.xvBody.classList.toggle('closed', !p.demand);
+    R.P302.classList.toggle('off', !p.drain);
+    for (const [tag, on] of [['LSL301', p.lsl], ['LSH301', p.lsh], ['LSHH301', p.lshh]]) R[tag].classList.toggle('pid-on', !!on);
+    R.overflow.textContent = p.overflow ? 'OVERFLOW!' : '';
+    this.flowOff -= dt * 0.04 * Math.min(1, p.q / 100);
+    R.flowIn.style.strokeDashoffset = String(this.flowOff); R.flowIn.style.opacity = p.q > 1 ? '1' : '0';
+    this.flowOut = (this.flowOut || 0) - dt * 0.03;
+    R.flowOut.style.strokeDashoffset = String(this.flowOut); R.flowOut.style.opacity = p.drain && p.h > 20 ? '1' : '0';
   }
   dispose() { this.disposed = true; cancelAnimationFrame(this._raf); this.svg.remove(); }
 }
