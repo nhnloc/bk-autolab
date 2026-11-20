@@ -1,3 +1,4 @@
+import { MACHINES_EN_PROC } from './process.js';
 // English text for the simulated machines (src/sim/kit.js, src/sim/machines/*.js).
 // Vietnamese in the machine defs is the source of truth; entries here are keyed by tag / button id / fault id.
 
@@ -387,4 +388,5 @@ export const MACHINES_EN = {
       liftSensor: 'LayerLvl sensor dirty (always = 0)',
     },
   },
+  ...MACHINES_EN_PROC,
 };

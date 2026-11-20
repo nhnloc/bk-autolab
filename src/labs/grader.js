@@ -23,7 +23,7 @@ export async function gradeLab(lab, project, { onProgress } = {}) {
     plc.start();
     const run = async (ms) => { for (let t = 0; t < ms; t += 500) { plc.runFor(Math.min(500, ms - t)); if (typeof window !== 'undefined') await new Promise((r) => setTimeout(r, 0)); } };
     const ctx = {
-      m, plc, run, add,
+      m, plc, run, add, project, lab,
       set: (id, on) => { const b = m.def.buttons.find((x) => x.id === id); if (b && (b.kind === 'latching' || b.kind === 'selector')) { if (!!m.panel[id] !== !!on) m.press(id, true); } else m.press(id, !!on); },
       press: async (id, ms = 200) => { m.press(id, true); await run(ms); m.press(id, false); },
       out: (tag) => m.outputs[tag],

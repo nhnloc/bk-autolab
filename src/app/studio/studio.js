@@ -142,6 +142,9 @@ export function createStudio({ project, readOnly = false, getPlc = () => null, o
       docs.length > 1 ? h('button.doc-x', { type: 'button', 'aria-label': t('common.close'), title: t('common.close'), onclick: (e) => { e.stopPropagation(); ctx.closeDoc(d); } }, '×') : null)));
   }
 
+  /** OB ngắt theo chu kỳ (OB30..OB38): chu kỳ gọi = chu kỳ lấy mẫu của bộ điều khiển. */
+  const isCyclicOb = (b) => b.type === 'OB' && ((b.number >= 30 && b.number <= 38) || b.event === 'cyclic');
+
   function renderEditor() {
     editor?.dispose?.();
     editor = null;
@@ -156,7 +159,11 @@ export function createStudio({ project, readOnly = false, getPlc = () => null, o
       else if (b.type === 'DB') { editor = createDbEditor(ctx, b.name); node = editor.el; }
       else {
         const head = h('div.block-head', h('b', b.name), h('span.badge', `${b.type}${b.number ?? ''}`), h('span.badge.info', b.lang || 'LAD'),
-          readOnly ? h('span.badge.warn', t('studio.readOnly')) : null, h('span.spacer'),
+          readOnly ? h('span.badge.warn', t('studio.readOnly')) : null,
+          isCyclicOb(b) ? h('label.cyc-field', { title: t('studio.cycleTip') }, h('span.small', t('studio.cycle')),
+            h('input.input.sm.mono', { type: 'number', min: 1, max: 60000, step: 1, value: b.cycleMs || 100, disabled: readOnly, style: { width: '80px' },
+              onchange: (e) => { const v = Math.max(1, Math.min(60000, Math.round(+e.target.value || 100))); ctx.commit((pp) => { pp.blocks.find((x) => x.name === b.name).cycleMs = v; }); } }), h('span.small.muted', 'ms')) : null,
+          h('span.spacer'),
           monitor ? h('span.badge.ok', icon('eye', { size: 12 }), t('studio.monitoring')) : null);
         const itf = b.type === 'FB' || b.type === 'FC' ? createInterfaceTable(ctx, b.name).el : null;
         editor = b.lang === 'SCL' ? createSclEditor(ctx, b.name) : createLadEditor(ctx, b.name);

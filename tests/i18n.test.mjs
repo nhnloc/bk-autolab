@@ -200,7 +200,9 @@ for (const lab of LABS) {
   if (solutions) projects.push(['reference', solutions(lab)]);
   // Project lỗi biên dịch: kiểm tra chi tiết lỗi biên dịch.
   const broken = starterProject(lab);
-  broken.blocks[0].networks[0].rung.items[0].op = '"KhongCo"';
+  const lad = broken.blocks.find((b) => b.networks?.[0]?.rung?.items?.length);
+  if (lad) lad.networks[0].rung.items[0].op = '"KhongCo"';
+  else broken.blocks.find((b) => b.type === 'OB' && b.number === 1).source += '\n"KhongCo" := TRUE;\n';
   projects.push(['broken', broken]);
   for (const [kind, project] of projects) {
     const r = await gradeLab(lab, project);

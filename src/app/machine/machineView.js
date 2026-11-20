@@ -6,6 +6,7 @@ import { split } from '../components/ui.js';
 import { machineIo } from '../engine.js';
 import { MachineViewer } from '../../scene/viewer.js';
 import { Fallback2D } from '../../scene/fallback2d.js';
+import { PidView } from '../../scene/pid.js';
 import { panelButtonForTag } from '../../scene/ioNodes.js';
 
 function hasWebGL() {
@@ -31,7 +32,9 @@ export function createMachineView({ m, getPlc, allowOverride = false, readOnlyPa
   const inputTags = ioList.inputs.map((x) => x.tag);
   const opts = { machineId: m.def?.id || m.id, inputTags };
   let viewer;
-  if (hasWebGL()) { try { viewer = new MachineViewer(host, opts); } catch (e) { console.info('[viewer] WebGL error, using the 2D diagram:', e?.message); viewer = null; } }
+  // Hệ điều khiển quá trình (lò nhiệt, áp suất): sơ đồ P&ID động thay cho mô hình 3D.
+  if (m.def?.view === 'pid') { viewer = new PidView(host, opts); views.hidden = true; viewer.onPick = (tag) => locate([...ioList.inputs, ...ioList.outputs].find((r) => r.tag === tag) || null, 'pin'); }
+  else if (hasWebGL()) { try { viewer = new MachineViewer(host, opts); } catch (e) { console.info('[viewer] WebGL error, using the 2D diagram:', e?.message); viewer = null; } }
   if (!viewer) { host.replaceChildren(); viewer = new Fallback2D(host, opts); views.hidden = true; }
   viewer.setSource(() => { lastVisual = m.getVisual(); return lastVisual; });
   viewer.getOutputs = () => m.outputs;

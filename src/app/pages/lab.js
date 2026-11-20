@@ -28,7 +28,7 @@ export async function labPage({ id }, { user, carry }) {
   // Đổi ngôn ngữ: dùng lại phiên PLC/máy đang chạy và trạng thái giao diện của trang trước (cùng lab, cùng SV).
   const keep = carry?.lab && carry.lab.id === id && carry.lab.userId === user.id ? carry.lab : null;
   if (keep) carry.taken = true;
-  const sess = keep ? keep.sess : createSession(eng, lab.machineId, { faults: await api.getFaults(id) });
+  const sess = keep ? keep.sess : createSession(eng, lab.machineId, { faults: await api.getFaults(id), setup: lab.raw?.setup });
   const { m, plc } = sess;
   const def = m.def;
   const saved = keep ? null : await api.getProject(id);
@@ -57,6 +57,9 @@ export async function labPage({ id }, { user, carry }) {
   const btnDemo = h('button.btn.demo-btn', { type: 'button', title: t('demo.tip'), disabled: true, onclick: () => openDemo({ labId: demoId, title: `${lab.id} — ${lab.title}` }) }, icon('film', { size: 15 }), h('span.hide-mid', t('demo.btn')));
   const demoId = lab.engineId || lab.id;
   demoIndex().then((idx) => { const ok = !eng.isFake && !!idx[demoId]; btnDemo.disabled = !ok; btnDemo.title = ok ? t('demo.tip') : t('demo.none'); });
+  // Quá trình chậm (lò nhiệt): cho phép chạy nhanh thời gian mô phỏng (PLC và máy cùng tăng tốc — chu kỳ OB30 vẫn đúng theo thời gian mô phỏng).
+  const speedSel = def.view === 'pid' ? h('label.sim-speed', { title: t('lab.speedTip') }, icon('watch', { size: 14 }), h('span.hide-mid.small', t('lab.speed')),
+    h('select.select.sm', { onchange: (e) => { plc.opts.speed = +e.target.value; } }, [1, 2, 5, 10, 20].map((x) => h('option', { value: x, selected: (plc.opts.speed || 1) === x }, '×' + x)))) : null;
   const btnMon = h('button.btn', { type: 'button', 'aria-pressed': 'false', title: t('lab.monitorTip'), onclick: () => setMonitor(!monitor) }, icon('eye', { size: 15 }), h('span.hide-mid', t('lab.monitor')));
   const toolbar = h('div.lab-toolbar', { role: 'toolbar', 'aria-label': t('lab.toolbar') },
     h('a.btn.ghost.sm', { href: '#/home', title: t('nav.home') }, icon('chevronL', { size: 14 }), h('span.lab-tb-id', lab.id)),
@@ -69,6 +72,7 @@ export async function labPage({ id }, { user, carry }) {
     h('div.scan-box', { title: t('lab.scanTip') }, h('span.muted.small', t('lab.scan')), scan),
     h('span.tb-sep'),
     btnDemo,
+    speedSel ? h('span.tb-sep') : null, speedSel,
     h('span.spacer'),
     saveState,
     h('button.btn.ghost', { type: 'button', title: t('lab.resetMachineTip'), onclick: () => { m.reset(); mv.clearForces(); toast(t('lab.machineReset'), 'info', 1500); } }, icon('reset', { size: 15 }), h('span.hide-mid', t('lab.resetMachine'))),

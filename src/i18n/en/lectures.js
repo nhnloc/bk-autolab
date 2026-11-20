@@ -1,3 +1,4 @@
+import { LECTURES_EN_PROC } from './lecturesProcess.js';
 // English translation of src/labs/lectures.js (Vietnamese is the source of truth).
 // Same order and counts as the Vietnamese file; outcome codes, quiz answers and durations come from the vi source.
 
@@ -363,4 +364,5 @@ Sequence: 2A+ → 1A+ → 1A− → 2A− → wait for the drop.` },
       { title: '2. Collision analysis', body: `Before writing the program, list every pair of mechanisms that can collide (lift table ↔ layer plate, row pusher ↔ open layer plate…) and the safety condition for each motion.` },
     ],
   },
+  ...LECTURES_EN_PROC,
 };

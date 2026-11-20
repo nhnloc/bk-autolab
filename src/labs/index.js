@@ -1,5 +1,6 @@
 // Nội dung các bài lab giai đoạn này (nhóm A + B1, B4) và hàm tạo project.
 import { MACHINES } from '../sim/index.js';
+import { PROCESS_LABS, processStarter } from './process.js';
 // Lời giải tham khảo KHÔNG nằm trong repo/web: đặt ở bk-autolab/private/solutions.js (đã .gitignore) trên máy giảng viên.
 let SOL = null;
 export async function loadSolutions() {
@@ -17,7 +18,7 @@ export function tagsFor(machineId) {
 /** Project khởi đầu cho sinh viên: đủ tag, OB1 LAD có 1 network mẫu (đèn Run theo công tắc Auto). */
 export function starterProject(lab) {
   const def = MACHINES[lab.machineId];
-  return {
+  const base = {
     schema: 'bk-autolab/project@1',
     name: `${lab.id} — ${lab.title}`,
     machineId: lab.machineId,
@@ -31,11 +32,13 @@ export function starterProject(lab) {
     ],
     watch: [],
   };
+  return lab.process ? processStarter(lab, base) : base;
 }
 
 /** Project lời giải tham khảo (SCL). */
 export function solutionProject(lab) {
-  if (!SOL || !SOL.SOLUTIONS[lab.machineId]) return null;
+  if (SOL?.SOLUTION_PROJECTS?.[lab.id]) return SOL.SOLUTION_PROJECTS[lab.id](starterProject(lab));
+  if (!SOL || !SOL.SOLUTIONS[lab.machineId] || lab.process) return null;
   const { SOLUTIONS, solutionFields } = SOL;
   const sol = SOLUTIONS[lab.machineId];
   const p = starterProject(lab);
@@ -308,6 +311,7 @@ export const LABS = [
     hints: ['Băng tải vào phải dừng trong lúc đẩy hàng.'],
     grading: { runMs: 150000, minGood: 1 },
   },
+  ...PROCESS_LABS,
 ];
 
 export const LAB_BY_ID = Object.fromEntries(LABS.map((l) => [l.id, l]));

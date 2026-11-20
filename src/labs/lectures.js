@@ -1,5 +1,6 @@
 // Bài giảng, chuẩn đầu ra (outcomes) và câu hỏi nhanh cho từng bài lab.
 // body: Markdown rút gọn — đoạn văn, "### ", "- ", "1. ", **đậm**, `mã`, bảng | a | b |.
+import { PROCESS_LECTURES } from './lecturesProcess.js';
 
 export const COURSE_INFO = {
   title: 'Lập trình PLC và điều khiển khí nén',
@@ -375,4 +376,6 @@ Trình tự: 2A+ → 1A+ → 1A− → 2A− → chờ rơi.` },
       { title: '2. Phân tích va chạm', body: `Trước khi viết chương trình, hãy liệt kê mọi cặp cơ cấu có thể va nhau (bàn nâng ↔ tấm đỡ, đẩy hàng ↔ tấm đỡ đang mở…) và điều kiện an toàn cho từng chuyển động.` },
     ],
   },
+  /* ======================= PHẦN 6 — ĐIỀU KHIỂN QUÁ TRÌNH (lecturesProcess.js) ======================= */
+  ...PROCESS_LECTURES,
 };

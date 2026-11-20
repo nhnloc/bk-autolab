@@ -53,6 +53,20 @@ node tests/part1-neg.test.mjs    # chương trình sai điển hình Phần 1 ph
 | L11A | Máy dán thùng |
 | L11B | Trạm gắp–đặt 2 trục khí nén |
 | L18P | Máy xếp pallet (đồ án) |
+| L21 | Lò điện trở: P&ID, tín hiệu analog, ON/OFF |
+| L22 | Trạm khí nén: ON/OFF có vùng trễ |
+| L23 | Lò điện trở: PI rời rạc, chu kỳ lấy mẫu, điều rộng xung SSR |
+| L24 | Trạm khí nén: P, PI, PD với biến tần (vòng nhanh) |
+| L25 | Trạm khí nén: PID + lọc thông thấp rời rạc, chồng phổ |
+| L26 | Lò điện trở: nhận dạng FOPDT, chỉnh định và rời rạc hóa PID |
+
+### Phần 6 — Điều khiển quá trình
+
+Hai hệ quá trình (`furnace`, `pressure`) hiển thị bằng **sơ đồ P&ID động** (ký hiệu ISA-5.1, `src/scene/pid.js`) thay cho mô hình 3D, kèm đồ thị xu hướng SP/PV/đầu ra. Lò nhiệt là quá trình chậm (τ ≈ 70 s, θ ≈ 10 s), trạm khí nén là quá trình nhanh (τ ≈ 2 s khi đóng HV-202). Thanh công cụ có **Tốc độ mô phỏng ×1…×20** cho quá trình chậm.
+
+- Bộ điều khiển đặt trong **OB ngắt theo chu kỳ (OB30..38)** — chỉnh **Chu kỳ ngắt** ở đầu khối; thêm khối OB → chọn *Cyclic interrupt*.
+- Quy ước chấm: DB `"Ctrl"` (SP, PV, OUT, Ts, Kp, Ti, Td, Tf…). Bộ chấm ghi `"Ctrl".SP`, đo vọt lố, thời gian xác lập, sai lệch tĩnh, nhiễu đầu ra, kiểm tra `"Ctrl".Ts` khớp chu kỳ OB30, liên động an toàn.
+- Nội dung: `src/labs/process.js` (bài lab + kịch bản chấm), `src/labs/lecturesProcess.js` (bài giảng), bản dịch `src/i18n/en/process.js`, `src/i18n/en/lecturesProcess.js`.
 
 ## Cấu trúc
 

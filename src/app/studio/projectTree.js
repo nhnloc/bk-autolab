@@ -60,11 +60,13 @@ export function createProjectTree(ctx) {
     const nameIn = h('input.input', { value: '', placeholder: 'FB_Cylinder' });
     const typeSel = h('select.select', ['FB', 'FC', 'DB', 'OB'].map((x) => h('option', { value: x }, `${x} — ${t('tree.bt' + x)}`)));
     const langSel = h('select.select', h('option', { value: 'LAD' }, 'LAD'), h('option', { value: 'SCL' }, 'SCL'));
-    typeSel.addEventListener('change', () => { langSel.disabled = typeSel.value === 'DB'; });
+    const evSel = h('select.select', h('option', { value: 'cycle' }, t('tree.obCycle')), h('option', { value: 'cyclic' }, t('tree.obCyclic')), h('option', { value: 'startup' }, t('tree.obStartup')));
+    const evField = h('label.field', { hidden: true }, h('span', t('tree.obEvent')), evSel);
+    typeSel.addEventListener('change', () => { langSel.disabled = typeSel.value === 'DB'; evField.hidden = typeSel.value !== 'OB'; });
     const ok = await modal({ title: t('tree.addBlock'), body: h('div',
       h('label.field', h('span', t('tree.blockType')), typeSel),
       h('label.field', h('span', t('tree.blockName')), nameIn),
-      h('label.field', h('span', t('tree.blockLang')), langSel)),
+      h('label.field', h('span', t('tree.blockLang')), langSel), evField),
       actions: [{ label: t('common.cancel'), value: false }, { label: t('common.add'), primary: true, value: true }] });
     if (!ok) return;
     const type = typeSel.value; const lang = langSel.value;
@@ -72,8 +74,12 @@ export function createProjectTree(ctx) {
     const p = ctx.project;
     if (p.blocks.some((b) => b.name === name)) { let k = 2; while (p.blocks.some((b) => b.name === `${name}_${k}`)) k++; name = `${name}_${k}`; }
     const nums = p.blocks.filter((b) => b.type === type).map((b) => b.number || 0);
-    let number = type === 'OB' ? 123 : 1; while (nums.includes(number)) number++;
+    const ev = type === 'OB' ? evSel.value : 'cycle';
+    let number = type === 'OB' ? (ev === 'cyclic' ? 30 : ev === 'startup' ? 100 : 123) : 1; while (nums.includes(number)) number++;
+    if (ev === 'cyclic' && number > 38) { toast(t('tree.obCyclicMax'), 'warn'); return; }
     const blk = { name, type, number };
+    if (ev === 'cyclic') blk.cycleMs = 100;
+    if (ev === 'startup') blk.event = 'startup';
     if (type === 'DB') blk.fields = [{ name: 'Count', type: 'Int', init: '0', comment: '' }];
     else if (lang === 'SCL') {
       blk.lang = 'SCL';

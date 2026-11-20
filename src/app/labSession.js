@@ -33,8 +33,10 @@ export function starterFor(eng, lab, def) {
   return defaultProject(lab.machineId, def, `${lab.id} — ${lab.title}`);
 }
 
-export function createSession(eng, machineId, { faults = [] } = {}) {
+export function createSession(eng, machineId, { faults = [], setup = null } = {}) {
   const m = eng.createMachine(machineId);
+  // Trạng thái ban đầu của nút/van theo yêu cầu bài lab (vd. HV-202 đóng cho vòng áp suất nhanh).
+  for (const [id, on] of Object.entries(setup || {})) { if (m.panel && id in m.panel && !!m.panel[id] !== !!on) m.press(id, true); }
   for (const f of faults) { try { m.setFault(f, true); } catch { /* bỏ qua */ } }
   const plc = new eng.PlcRuntime(null, { cpu: m.def?.cpu || '1214C' });
   plc.attach(m);
