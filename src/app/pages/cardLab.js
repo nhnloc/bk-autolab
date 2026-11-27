@@ -9,7 +9,7 @@ import { createMachineView } from '../machine/machineView.js';
 import { createGuidePanel } from '../machine/guidePanel.js';
 import { lectureFor, hasSeenLab, markSeenLab } from '../lectures.js';
 import { storage } from '../store.js';
-import { SerialWire, VirtualCard, CardLink, showFrame, AI_TAGS, AO_TAGS } from '../../sim/stm32card.js';
+import { SerialWire, VirtualCard, CardLink, SerialBridge, showFrame, AI_TAGS, AO_TAGS } from '../../sim/stm32card.js';
 
 const AI_NAMES = ['LIT-100', 'PT-101', 'TT-102', 'FT-101A', 'FT-101B'];
 const AO_NAMES = ['FCV-101A', 'FCV-101B', 'V-1', 'V-2'];
@@ -40,6 +40,7 @@ export async function cardLabPage({ id, lab, eng, user, LECTURES }) {
   const blink = (k) => { leds[k].classList.add('on'); clearTimeout(leds[k]._t); leds[k]._t = setTimeout(() => leds[k].classList.remove('on'), 60); };
   const card = new VirtualCard(m, wire, {
     onEvent: (e) => {
+      taskEvent(e);
       if (e.type === 'rx' || e.type === 'rxbyte') blink('rx');
       else if (e.type === 'tx') blink('tx');
       else if (e.type === 'watchdog') { logBox.append(h('div.card-log-row.err', h('span.muted', now()), h('span.card-dir', 'card'), h('span', t('card.watchdog')))); setStatus(); }
@@ -57,9 +58,35 @@ export async function cardLabPage({ id, lab, eng, user, LECTURES }) {
     status.textContent = msg || (link.open ? t('card.online') : t('card.offline'));
     status.className = 'pill ' + (link.open ? 'ok' : '');
     btnConn.textContent = link.open ? t('card.disconnect') : t('card.connect');
+    btnConn.disabled = !!bridge; portSel.disabled = !!bridge;
     btnScan.disabled = !link.open; sendBtn.disabled = !link.open || scanning; termIn.disabled = !link.open || scanning;
     quick.querySelectorAll('button').forEach((b) => { b.disabled = !link.open || scanning; });
+    btnBridge.textContent = bridge ? t('card.bridgeStop') : t('card.bridgeBtn');
+    btnBridge.disabled = !bridge && link.open;
+    bridgeSt.textContent = bridge ? t('card.bridgeOn') : '';
   }
+
+  /* ---------- C# thật: card ảo nghe trên cổng COM của máy (Web Serial + cặp COM ảo com0com) ---------- */
+  let bridge = null;
+  const hasSerial = typeof navigator !== 'undefined' && !!navigator.serial;
+  const btnBridge = h('button.btn.sm', { type: 'button', onclick: () => (bridge ? stopBridge() : startBridge()) });
+  const bridgeSt = h('span.small.ok-text');
+  async function startBridge() {
+    if (!hasSerial) { toast(t('card.bridgeNo'), 'err', 4000); return; }
+    let port;
+    try { port = await navigator.serial.requestPort(); } catch { return; }      // người dùng hủy hộp chọn cổng
+    const b = new SerialBridge(card, port, { onFrame: (dir, f) => log(dir, f, 'manual'), onClose: () => { if (bridge === b) { bridge = null; setStatus(); } } });
+    try { await b.start(); } catch (e) { toast(t('card.bridgeErr', { msg: e?.message || e }), 'err', 5000); return; }
+    bridge = b; source = 'manual';
+    setTab('term'); setStatus();
+  }
+  async function stopBridge() { const b = bridge; bridge = null; await b?.stop(); setStatus(); }
+  disposers.push(() => { bridge?.stop(); });
+  const bridgeBox = h('details.card-bridge',
+    h('summary', h('b', t('card.bridge')), ' ', h('span.small.muted', t('card.bridgeSub'))),
+    h('div.card-bridge-row', btnBridge, bridgeSt),
+    hasSerial ? null : h('p.small.err-text', t('card.bridgeNo')),
+    h('ol.small', [1, 2, 3, 4, 5].map((i) => h('li', t('card.bh' + i)))));
   async function connect() {
     if (portSel.value !== 'COM3') {
       link.open = true; link.sendRaw('@CON0000000000\r\n'); link.open = false;
@@ -210,23 +237,92 @@ export async function cardLabPage({ id, lab, eng, user, LECTURES }) {
     tsTxt.textContent = scanning ? (tsReal * 1000).toFixed(0) + ' ms' : '—';
     draw();
   }
-  const ui = setInterval(() => { refreshCard(); refreshMon(); }, 200);
+  /* ---------- Bài tập có kiểm tra tự động ----------
+     Kiểm tra trên KHUNG card nhận được và trạng thái bồn — không phụ thuộc khung đến từ terminal hay phần mềm giám sát. */
+  const TASKS = [
+    { id: 'con', sec: 0 }, { id: 'rai3', sec: 0 }, { id: 'raa', sec: 0 }, { id: 'v1q', sec: 0 }, { id: 'err', sec: 0 },
+    { id: 'man70', sec: 60 }, { id: 'wd', sec: 0 }, { id: 'lock', sec: 0 }, { id: 'auto', sec: 60 },
+  ];
+  const doneKey = 'bk.card.done.' + user.id;
+  const done = new Set(storage.get(doneKey, []));
+  const hold = { man70: 0, auto: 0 };
+  const bx = { v1Open: false, tRef: null, pwm0: 0 };   // theo dõi khi điều khiển bằng C# thật
+  let lastSim = m.time;
+  const taskRows = new Map();
+  const scoreTxt = h('b.mono');
+  const tasksPane = h('div.card-tasks',
+    h('div.card-mon-bar', h('span.small.muted', t('card.tasksHint')), h('span.spacer'), scoreTxt,
+      h('button.btn.ghost.sm', { type: 'button', onclick: () => { done.clear(); storage.set(doneKey, []); renderTasks(); } }, t('card.tasksReset'))),
+    h('ol.card-task-list', TASKS.map((k) => {
+      const st = h('span.card-task-st'), prog = h('span.small.mono.muted');
+      taskRows.set(k.id, { st, prog });
+      return h('li.card-task', st, h('div', h('div', t('card.t.' + k.id)), h('div.small.muted', t('card.t.' + k.id + '.h'), ' ', prog)));
+    })));
+  function renderTasks() {
+    for (const k of TASKS) {
+      const r = taskRows.get(k.id); const ok = done.has(k.id);
+      r.st.textContent = ok ? '✓' : '○'; r.st.classList.toggle('ok', ok);
+      r.prog.textContent = !ok && k.sec && hold[k.id] > 0 ? `${Math.floor(hold[k.id] / 1000)}/${k.sec} s` : '';
+    }
+    scoreTxt.textContent = t('card.tasksScore', { n: done.size, m: TASKS.length });
+  }
+  function mark(id) {
+    if (done.has(id)) return;
+    done.add(id); storage.set(doneKey, [...done]); renderTasks();
+    toast(t('card.taskDone', { name: t('card.t.' + id) }), 'ok', 2500);
+  }
+  function taskEvent(e) {
+    if (e.type === 'rx' && e.frame) {
+      const f = e.frame.slice(0, 14);
+      if (f.startsWith('@CON')) mark('con');
+      else if (f === '@RAI0300000000') mark('rai3');
+      else if (f.startsWith('@RAA')) mark('raa');
+      else if (f === '@WAO0300001600') mark('v1q');
+    } else if (e.type === 'tx' && e.frame?.startsWith('@ERR')) mark('err');
+    else if (e.type === 'watchdog') mark('wd');
+  }
+  function tickTasks() {
+    const dt = Math.max(0, m.time - lastSim); lastSim = m.time;
+    // tự làm "bộ điều khiển": chỉ gõ lệnh PWM bằng tay, giữ 70 ± 2 °C trong 60 s
+    hold.man70 = !scanning && card.pwm > 0 && Math.abs(m.Tm - 70) <= 2 ? hold.man70 + dt : 0;
+    if (hold.man70 >= 60000) mark('man70');
+    // phần mềm giám sát: vòng 100 khóa V-1 khi mức ≥ 80 % (đang đặt V-1 > 0)
+    if (scanning && m.level >= 80 && P.V1 > 0 && card.ao[2] === 800) mark('lock');
+    // vòng 102 AUTO bám TSP ≥ 60 °C trong ±1,5 °C suốt 60 s
+    hold.auto = scanning && P.auto && P.TSP >= 60 && Math.abs(m.Tm - P.TSP) <= 1.5 ? hold.auto + dt : 0;
+    if (hold.auto >= 60000) mark('auto');
+    if (bridge) {
+      // C# thật (không biết TSP/V1 đặt bên C#): suy từ khung card nhận được
+      if (card.ao[2] > 800) bx.v1Open = true;
+      if (bx.v1Open && m.level >= 80 && card.ao[2] === 800 && card.lastFrame) mark('lock');
+      const pwmN = card.pwmFrames || 0;
+      if (m.Tm >= 58 && bx.tRef !== null && Math.abs(m.Tm - bx.tRef) <= 1.5) {
+        hold.auto += dt;
+        if (hold.auto >= 60000 && pwmN - bx.pwm0 >= 100) mark('auto');           // ≥ 100 lệnh PWM trong 60 s: vòng kín thật sự
+      } else { hold.auto = 0; bx.tRef = m.Tm >= 58 ? m.Tm : null; bx.pwm0 = pwmN; }
+    }
+    renderTasks();
+  }
+  renderTasks();
+
+  const ui = setInterval(() => { refreshCard(); refreshMon(); tickTasks(); }, 200);
   disposers.push(() => clearInterval(ui));
 
   /* ---------- Bố cục ---------- */
-  const tabsDef = [['mon', t('card.tabMon')], ['term', t('card.tabTerm')]];
-  let tab = storage.get('bk.card.tab', 'mon');
+  const tabsDef = [['tasks', t('card.tabTasks')], ['mon', t('card.tabMon')], ['term', t('card.tabTerm')]];
+  let tab = storage.get('bk.card.tab', 'tasks');
   const tabBtns = h('div.seg.sm', { role: 'tablist' }, tabsDef.map(([tid, l]) => h('button.seg-btn', { type: 'button', role: 'tab', dataset: { id: tid }, onclick: () => setTab(tid) }, l)));
-  const monHost = h('div.card-pane', mon), termHost = h('div.card-pane', termPane);
+  const monHost = h('div.card-pane', mon), termHost = h('div.card-pane', termPane), tasksHost = h('div.card-pane', tasksPane);
   function setTab(tid) {
     tab = tid; storage.set('bk.card.tab', tid);
-    monHost.hidden = tid !== 'mon'; termHost.hidden = tid !== 'term';
+    monHost.hidden = tid !== 'mon'; termHost.hidden = tid !== 'term'; tasksHost.hidden = tid !== 'tasks';
     tabBtns.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === tid)));
   }
   setTab(tab);
   const pc = h('div.card-pc',
     h('section.card-conn', h('b', t('card.pc')), portSel, h('span.mono.small.muted', '57600-N-8-1'), btnConn, status),
-    cardBox, tabBtns, monHost, termHost);
+    bridgeBox,
+    cardBox, tabBtns, tasksHost, monHost, termHost);
   setStatus();
 
   const mv = createMachineView({ m, getPlc: () => plc, allowOverride: false, splitKey: 'card-machine-v' });

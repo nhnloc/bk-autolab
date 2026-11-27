@@ -1,6 +1,6 @@
 // Card STM32 ảo (L33): giao thức khung 16 byte, quy đổi ADC/DAC, ACK, mã lỗi, watchdog.
 import { Reactor } from '../src/sim/machines/reactor.js';
-import { SerialWire, VirtualCard, CardLink, frame } from '../src/sim/stm32card.js';
+import { SerialWire, VirtualCard, CardLink, SerialBridge, frame } from '../src/sim/stm32card.js';
 let bad = 0;
 const ok = (c, msg) => { if (!c) { bad++; console.log('  ✗', msg); } else console.log('  ✓', msg); };
 const m = new Reactor();
@@ -30,5 +30,25 @@ link.sendRaw('@XYZ0000000000\r\n'); ok((await link.take()) === '@ERR0000000002',
 link.sendRaw('@RAI0A00000000\r\n'); ok((await link.take()) === '@ERR0000000001', 'sai định dạng → ERR 01');
 await new Promise((r) => setTimeout(r, 2300));
 ok(m.outputs.V1 === 0 && m.outputs.TCV102 === 0, 'mất liên lạc 2 s → an toàn (V-1 4 mA, PWM 0)');
+// ---- cầu nối Web Serial (cổng COM thật, giả lập bằng Web Streams như chương trình C# ở đầu kia) ----
+const toCard = new TransformStream(), toPc = new TransformStream();
+const port = { readable: toCard.readable, writable: toPc.writable, opened: null, async open(o) { this.opened = o; }, async close() {} };
+const bridge = new SerialBridge(card, port);
+await bridge.start();
+ok(port.opened.baudRate === 57600 && port.opened.parity === 'none' && port.opened.stopBits === 1, 'mở cổng 57600-N-8-1');
+const csWrite = toCard.writable.getWriter(), csRead = toPc.readable.getReader();
+const enc = new TextEncoder(), dec = new TextDecoder();
+let got = '';
+const readFrames = async (n) => { while (got.length < 16 * n) { const { value } = await csRead.read(); got += dec.decode(value); } const out = got.slice(0, 16 * n); got = got.slice(16 * n); return out; };
+await csWrite.write(enc.encode('@CON00000'));          // khung tới thành 2 mảnh như SerialPort thật
+await csWrite.write(enc.encode('00000\r\n'));
+ok((await readFrames(1)) === '@CONSTM32F103C\r\n', 'C# qua cổng COM: CON → @CONSTM32F103C');
+await csWrite.write(enc.encode('@WAO0300001600\r\n@PWM0100000250\r\n'));   // 2 khung trong 1 lần ghi
+const two = await readFrames(2);
+ok(two === '@WAO0300001600\r\n@PWM0100000250\r\n', 'hai khung liền nhau → hai ACK');
+await new Promise((r) => setTimeout(r, 30));
+ok(Math.abs(m.outputs.V1 - 6912) < 30 && m.outputs.TCV102 === 25, `V-1 = 25 % (${m.outputs.V1}), PWM = ${m.outputs.TCV102} %`);
+await bridge.stop();
+ok(m.outputs.V1 === 0 && m.outputs.TCV102 === 0 && !card.sink, 'ngắt cổng → card an toàn, trả về đường truyền ảo');
 clearInterval(sim); card.dispose(); wire.dispose();
 process.exit(bad ? 1 : 0);

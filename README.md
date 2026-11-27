@@ -84,9 +84,11 @@ PIC-101 → FIC-101A (nạp) / FIC-101B (xả VENT), TIC-102 → TCV-102 (PWM) �
 `src/labs/lecturesReactor.js`; hình bài giảng sinh bằng `node tools/lecture-figures.mjs` → `assets/lectures/*.svg`.
 
 - **L33** không có PLC: trang `src/app/pages/cardLab.js` gồm card STM32F103 ẢO (`src/sim/stm32card.js` — ADC 12 bit qua shunt
-  150 Ω, DAC MCP4728 + V/I, PWM, khung `@CMD(3)+kênh(2)+giá trị(8)
+  150 Ω, DAC MCP4728 + V/I, PWM, khung `@CMD(3)+kênh(2)+giá trị(8)
 `, watchdog 2 s), terminal COM và phần mềm giám sát
-  vòng 100/102 (PD chạy phía "máy tính"). Kiểm thử: `node tests/card.test.mjs`.
+  vòng 100/102 (PD chạy phía "máy tính"). Tab **Bài tập**: 9 mục tự kiểm tra theo khung card nhận được (lưu theo SV trên trình duyệt).
+  **C# thật**: `SerialBridge` (Web Serial, Chrome/Edge) cho card ảo nghe trên một cổng COM của máy; dùng cặp COM ảo
+  com0com (COM5 ↔ COM6) — chương trình C# trong Visual Studio mở COM5, trang web mở COM6. Kiểm thử: `node tests/card.test.mjs`.
 - **Mô hình 3D dựng bằng CadQuery** (không cần FreeCAD): `tools/cadquery/reactor.py` + `cqlib.py` (bộ ghi GLB cùng quy ước).
   Cài một lần: `cd tools/cadquery && uv venv --python 3.12 .venv && uv pip install --python .venv cadquery`.
   Xuất GLB + manifest + STEP: `tools/cadquery/.venv/Scripts/python tools/cadquery/reactor.py`. Xem/sửa: mở `reactor.py` trong CQ-editor.

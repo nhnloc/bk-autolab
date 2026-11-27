@@ -74,7 +74,8 @@ export class VirtualCard {
     if (this.rxBuf.length < 16) this.rxBuf += ch;
     if (this.rxBuf.length === 16 && this.rxBuf[0] === '@' && this.rxBuf.endsWith('\r\n')) { this.frames.push(this.rxBuf); this.rxBuf = ''; }
   }
-  send(s) { this.onEvent({ type: 'tx', frame: s }); this.wire.write('card', s); }
+  /** sink: khi nối cổng COM thật (SerialBridge) — phản hồi đi ra cổng đó thay vì đường truyền ảo. */
+  send(s) { this.onEvent({ type: 'tx', frame: s }); if (this.sink) this.sink(s); else this.wire.write('card', s); }
   sendValue(cmd, ch, val) { this.send(frame(cmd, ch, val)); }
   /* ---- giống Card_Loop ---- */
   loop() {
@@ -103,7 +104,7 @@ export class VirtualCard {
       case 'PWM':
         if (ch !== 1) { this.sendValue('ERR', 0, 3); break; }
         if (val > 1000) { this.sendValue('ERR', 0, 4); break; }
-        this.pwm = val; this.safe = false; this.apply(); this.sendValue('PWM', ch, val); break;
+        this.pwm = val; this.safe = false; this.pwmFrames = (this.pwmFrames || 0) + 1; this.apply(); this.sendValue('PWM', ch, val); break;
       case 'RST': this.safeState(); this.sendValue('RST', 0, 0); break;
       default: this.sendValue('ERR', 0, 2);
     }
@@ -167,4 +168,57 @@ export class CardLink {
     return f.startsWith('@PWM');
   }
   static scale(code, min, max) { return min + ((code - ADC_4MA) / (ADC_20MA - ADC_4MA)) * (max - min); }
+}
+
+/**
+ * Cầu nối Web Serial: card ảo nghe trên một cổng COM THẬT của máy (Chrome/Edge, navigator.serial).
+ * Dùng với cặp cổng COM ảo (com0com: COM5 ↔ COM6): chương trình C# của sinh viên mở COM5,
+ * trang web mở COM6 → mọi byte C# gửi đi vào ISR của card ảo, phản hồi của card đi ngược ra cổng.
+ * port: đối tượng SerialPort của Web Serial (hoặc giả lập có open/readable/writable/close).
+ */
+export class SerialBridge {
+  constructor(card, port, { onFrame, onClose } = {}) {
+    this.card = card; this.port = port; this.onFrame = onFrame || (() => {}); this.onClose = onClose || (() => {});
+    this.reader = null; this.writer = null; this.open = false; this.rxLine = '';
+  }
+  async start() {
+    await this.port.open({ baudRate: BAUD, dataBits: 8, parity: 'none', stopBits: 1, flowControl: 'none' });
+    this.writer = this.port.writable.getWriter();
+    this.open = true;
+    this.card.sink = (s) => { this.onFrame('rx', s); this.writer?.write(new TextEncoder().encode(s)).catch(() => this.stop()); };
+    this.loop();
+  }
+  async loop() {
+    const dec = new TextDecoder('ascii');
+    try {
+      while (this.open && this.port.readable) {
+        this.reader = this.port.readable.getReader();
+        try {
+          for (;;) {
+            const { value, done } = await this.reader.read();
+            if (done) break;
+            const s = dec.decode(value, { stream: true });
+            for (const ch of s) {
+              this.card.isr(ch);
+              // nhật ký: ghép khung giống ISR để hiển thị khung C# gửi
+              if (ch === '@') this.rxLine = '';
+              this.rxLine += ch;
+              if (this.rxLine.length === 16) { if (this.rxLine.endsWith('\r\n')) this.onFrame('tx', this.rxLine); this.rxLine = ''; }
+            }
+          }
+        } finally { try { this.reader.releaseLock(); } catch { /* bỏ qua */ } this.reader = null; }
+      }
+    } catch { /* cổng bị rút / đóng */ }
+    if (this.open) this.stop();
+  }
+  async stop() {
+    if (!this.open) return;
+    this.open = false;
+    this.card.sink = null;
+    try { await this.reader?.cancel(); } catch { /* bỏ qua */ }
+    try { this.writer?.releaseLock(); } catch { /* bỏ qua */ }
+    try { await this.port.close(); } catch { /* bỏ qua */ }
+    this.card.safeState();
+    this.onClose();
+  }
 }

@@ -289,3 +289,13 @@ div.io-row[tabindex]:hover { background: var(--panel-3); }
 .card-legend i { display: inline-block; width: 14px; height: 3px; margin-right: 4px; vertical-align: middle; }
 .card-trend { width: 100%; height: 170px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--muted); }
 .card-pc .err-text { color: var(--err); font-weight: 600; }
+.card-task-list { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.card-task { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.card-task-st { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--muted); border: 1.5px solid var(--border); }
+.card-task-st.ok { color: #fff; background: var(--ok); border-color: var(--ok); }
+.card-pc > .seg { flex-wrap: wrap; height: auto; } .card-pc > .seg .seg-btn { white-space: normal; flex: 1 1 auto; }
+.card-bridge { border: 1px dashed var(--border); border-radius: 8px; padding: 6px 10px; }
+.card-bridge summary { cursor: pointer; }
+.card-bridge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+.card-bridge ol { margin: 4px 0 2px; padding-left: 20px; display: grid; gap: 3px; }
+.card-pc .ok-text { color: var(--ok); }
