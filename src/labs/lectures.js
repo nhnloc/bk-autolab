@@ -2,6 +2,7 @@
 // body: Markdown rút gọn — đoạn văn, "### ", "- ", "1. ", **đậm**, `mã`, bảng | a | b |.
 import { PROCESS_LECTURES } from './lecturesProcess.js';
 import { LEVEL_LECTURES } from './lecturesLevel.js';
+import { REACTOR_LECTURES } from './lecturesReactor.js';
 
 export const COURSE_INFO = {
   title: 'Lập trình PLC và điều khiển khí nén',
@@ -380,4 +381,5 @@ Trình tự: 2A+ → 1A+ → 1A− → 2A− → chờ rơi.` },
   /* ======================= PHẦN 6 — ĐIỀU KHIỂN QUÁ TRÌNH (lecturesProcess.js) ======================= */
   ...PROCESS_LECTURES,
   ...LEVEL_LECTURES,
+  ...REACTOR_LECTURES,
 };

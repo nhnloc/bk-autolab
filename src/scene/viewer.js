@@ -129,6 +129,20 @@ export class MachineViewer {
       // Cắt hình phía dưới cao độ Z (vd. cột nước trong bồn: phần dưới đáy bồn bị ẩn khi mức thấp).
       if (d.clipBelowZFC !== undefined && Number.isFinite(+d.clipBelowZFC)) this.clipAbove(o, +d.clipBelowZFC, true);
       if (d.role === 'display' || name === 'display') this.setupDisplay(o, d);
+      if (type === 'level') {
+        // Chất lỏng trong bồn nằm ngang: mặt phẳng cắt động y ≤ zMin + giá trị·(zMax − zMin) (mm FreeCAD/CadQuery, Z lên).
+        const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+        o.traverse((c) => { if (c.isMesh && c.material) { c.material = c.material.clone(); c.material.clippingPlanes = [plane]; c.material.clipShadows = true; c.castShadow = false; } });
+        this.levels = [...(this.levels || []), { name, plane, z0: +d.zMinFC || 0, z1: +d.zMaxFC || 1000 }];
+        continue;
+      }
+      if (type === 'glow') {
+        // Phát sáng theo giá trị 0..1 (vd. tấm gia nhiệt theo độ rộng xung PWM).
+        const mats = [];
+        o.traverse((c) => { if (c.isMesh && c.material) { c.material = c.material.clone(); mats.push(c.material); } });
+        this.glows = [...(this.glows || []), { name, mats, color: new THREE.Color(d.color || '#ff5a1f') }];
+        continue;
+      }
       if (type === 'translate' || type === 'rotate') {
         // follow/ratio: node quay theo node khác (vd. flywheel = pulley × 0.3053)
         this.bindings.push({ name, o, type, axis: axisToThree(d.axisFC || [1, 0, 0]), travel: +d.travel || 0, restP: o.position.clone(), restQ: o.quaternion.clone(),
@@ -397,6 +411,8 @@ export class MachineViewer {
       if (b.type === 'translate') b.o.position.copy(b.restP).addScaledVector(b.axis, (b.travel / 1000) * val);
       else b.o.quaternion.copy(b.restQ).premultiply(new THREE.Quaternion().setFromAxisAngle(b.axis, THREE.MathUtils.degToRad(b.travel * val)));
     }
+    for (const L of this.levels || []) { const k = Math.max(0, Math.min(1, +parts[L.name] || 0)); L.plane.constant = (L.z0 + k * (L.z1 - L.z0)) / 1000; }
+    for (const G of this.glows || []) { const k = Math.max(0, Math.min(1, +parts[G.name] || 0)); for (const m of G.mats) { if (m.emissive) { m.emissive.copy(G.color); m.emissiveIntensity = k * 1.8; } } }
     if (this.pallet && 'pallet_visible' in parts) this.pallet.visible = !!parts.pallet_visible;
     for (const k in parts) {
       if (!k.endsWith('_visible') || k === 'pallet_visible') continue;

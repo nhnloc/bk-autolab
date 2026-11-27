@@ -15,6 +15,7 @@ import { createGuidePanel } from '../machine/guidePanel.js';
 import { loadLectures, lectureFor, hasSeenLab, markSeenLab } from '../lectures.js';
 import { createResultsPanel } from '../machine/resultsPanel.js';
 import { openDemo, demoIndex } from '../machine/demoDialog.js';
+import { cardLabPage } from './cardLab.js';
 
 /** Lỗi lúc chạy/biên dịch (engine) → 1 dòng, dịch theo ngôn ngữ hiện tại. */
 const errText = (e) => `${e.block || ''}${e.network !== undefined ? ` ${t('info.network')} ${+e.network + 1}` : ''}${e.line ? ` ${t('info.line')} ${e.line}` : ''}: ${trText(e.message)}`;
@@ -24,6 +25,7 @@ export async function labPage({ id }, { user, carry }) {
   if (!lab || !lab.machineId) throw new Error(t('lab.notFound', { id }));
   const meta = labsMeta.find((l) => l.id === id);
   if (meta && !meta.open) throw new Error(t('lab.locked'));
+  if (lab.raw?.card) return cardLabPage({ id, lab, eng, user, LECTURES });   // L33: card STM32 ảo, không có PLC
 
   // Đổi ngôn ngữ: dùng lại phiên PLC/máy đang chạy và trạng thái giao diện của trang trước (cùng lab, cùng SV).
   const keep = carry?.lab && carry.lab.id === id && carry.lab.userId === user.id ? carry.lab : null;

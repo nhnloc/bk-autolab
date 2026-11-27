@@ -1,5 +1,6 @@
 import { LABS_EN_PROC } from './process.js';
 import { LABS_EN_LEVEL } from './level.js';
+import { LABS_EN_REACTOR } from './reactor.js';
 // English text for the labs in src/labs/index.js (Vietnamese is the source of truth).
 // Arrays have the same order and length as the Vietnamese ones (SAFETY_TASKS are spread the same way).
 
@@ -232,4 +233,5 @@ export const LABS_EN = {
   },
   ...LABS_EN_PROC,
   ...LABS_EN_LEVEL,
+  ...LABS_EN_REACTOR,
 };

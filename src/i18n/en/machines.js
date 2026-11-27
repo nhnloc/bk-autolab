@@ -1,5 +1,6 @@
 import { MACHINES_EN_PROC } from './process.js';
 import { MACHINES_EN_LEVEL } from './level.js';
+import { MACHINES_EN_REACTOR } from './reactor.js';
 // English text for the simulated machines (src/sim/kit.js, src/sim/machines/*.js).
 // Vietnamese in the machine defs is the source of truth; entries here are keyed by tag / button id / fault id.
 
@@ -391,4 +392,5 @@ export const MACHINES_EN = {
   },
   ...MACHINES_EN_PROC,
   ...MACHINES_EN_LEVEL,
+  ...MACHINES_EN_REACTOR,
 };

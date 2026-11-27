@@ -5,6 +5,7 @@ let bad = 0;
 const only = process.argv[2];
 for (const lab of LABS) {
   if (only && lab.id !== only) continue;
+  if (!lab.grading) continue;   // L33: card STM32 ảo, không chấm PLC
   const r = await gradeLab(lab, solutionProject(lab));
   const st = r.stats || {};
   console.log(`${lab.id.padEnd(5)} ${lab.machineId.padEnd(11)} ${String(r.score).padStart(3)}/100  produced=${st.produced} defects=${st.defects} crashes=${st.crashes} rej=${st.rejected}`);

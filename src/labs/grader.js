@@ -13,7 +13,7 @@ export async function gradeLab(lab, project, { onProgress } = {}) {
   const plc = new PlcRuntime(null, { manualClock: true });
   const comp = plc.load(project);
   add('compile', 'Chương trình biên dịch không lỗi', 10, comp.ok, comp.ok ? '' : comp.errors.slice(0, 3).map((e) => `${e.block}${e.network !== undefined ? ' NW' + (e.network + 1) : ''}${e.line ? ' dòng ' + e.line : ''}: ${e.message}`).join('\n'));
-  if (!comp.ok) return finish();
+  if (!comp.ok || !g) return finish();   // lab không chấm PLC (vd. L33 card STM32)
 
   const m = createMachine(lab.machineId);
   plc.attach(m);

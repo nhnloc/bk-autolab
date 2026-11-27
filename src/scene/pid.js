@@ -164,6 +164,108 @@ const BUILD = {
     v.append(root);
     return R;
   },
+  reactor(v) {
+    // Bố cục theo P&ID trong đề EE3017 mã 2222.
+    const R = {};
+    const root = svg('g');
+    const arrowR = (x, y) => svg('path', { d: `M${x - 10},${y - 6} L${x},${y} L${x - 10},${y + 6}`, class: 'pid-sym' });
+    const arrowL = (x, y) => svg('path', { d: `M${x + 10},${y - 6} L${x},${y} L${x + 10},${y + 6}`, class: 'pid-sym' });
+    const actuator = (x, y) => [line([[x, y - 9], [x, y - 30]], 'pid-proc thin'), svg('path', { d: `M${x - 16},${y - 30} A16,16 0 0 1 ${x + 16},${y - 30} Z`, class: 'pid-sym pid-fill' })];
+    const port = (x, y, label) => {
+      const g = svg('g');
+      g.append(svg('path', { d: `M${x},${y - 9} L${x + 40},${y - 9} L${x + 52},${y} L${x + 40},${y + 9} L${x},${y + 9} Z`, class: 'pid-sym pid-fill' }));
+      g.append(text(x + 26, y - 14, label, 'pid-small'));
+      return g;
+    };
+    // ---- bồn nằm ngang ----
+    const vx0 = 300, vx1 = 640, vy0 = 250, vy1 = 380;
+    const clipId = 'rx-clip-' + Math.random().toString(36).slice(2, 7);
+    const defs = svg('defs'); const cp = svg('clipPath', { id: clipId });
+    cp.append(svg('rect', { x: vx0 + 2, y: vy0 + 2, width: vx1 - vx0 - 4, height: vy1 - vy0 - 4, rx: 58, ry: 62 }));
+    defs.append(cp); root.append(defs);
+    root.append(svg('rect', { x: vx0, y: vy0, width: vx1 - vx0, height: vy1 - vy0, rx: 60, ry: 64, class: 'pid-vessel' }));
+    R.gas = svg('rect', { x: vx0, y: vy0, width: vx1 - vx0, height: vy1 - vy0, class: 'pid-gas', 'clip-path': `url(#${clipId})` });
+    R.water = svg('rect', { x: vx0, y: 320, width: vx1 - vx0, height: 60, class: 'pid-water', 'clip-path': `url(#${clipId})` });
+    root.append(R.gas, R.water);
+    root.append(line([[vx0 + 40, vy0 + 4], [vx0 + 40, vy1 - 4]], 'pid-proc thin'), line([[vx1 - 40, vy0 + 4], [vx1 - 40, vy1 - 4]], 'pid-proc thin'));
+    R.vL = text(470, 322, '', 'pid-big'); R.vP = text(470, 282, '', 'pid-inner'); R.vT = text(470, 350, '', 'pid-inner');
+    root.append(R.vL, R.vP, R.vT, text(470, 446, 'R-101 · ' + t('pid.reactor'), 'pid-title'));
+    // tấm gia nhiệt
+    R.pad = svg('rect', { x: 380, y: 388, width: 180, height: 26, class: 'pid-sym pid-fill' });
+    root.append(R.pad, svg('path', { d: 'M392,401 L430,393 L392,409 Z M430,393 L450,401', class: 'pid-sym' }), text(505, 406, t('pid.heatpad'), 'pid-tagtxt'));
+    // ---- N2 → FCV-101A → bồn ----
+    root.append(port(14, 165, t('pid.n2')));
+    root.append(line([[66, 165], [372, 165], [372, vy0 + 2]], 'pid-proc'));
+    R.flowA = line([[66, 165], [372, 165], [372, vy0 + 2]], 'pid-flow'); root.append(R.flowA);
+    R.vA = valve(270, 165); root.append(R.vA, ...actuator(270, 165), text(296, 140, 'FCV', 'pid-tagtxt', 'start'), text(296, 154, '101A', 'pid-tagtxt', 'start'));
+    R.vFCVA = value(296, 190); root.append(R.vFCVA);
+    // FT-101A trên đường N2
+    root.append(line([[120, 165], [120, 84]], 'pid-proc thin'));
+    R.FT101A = bubble(120, 60, 'FT', '101A'); root.append(R.FT101A);
+    R.vFTA = value(120, 112, 'middle'); root.append(R.vFTA);
+    root.append(line([[144, 60], [240, 60]], 'pid-elec'), arrowR(242, 60));
+    R.FIC101A = bubble(270, 60, 'FIC', '101A', 'plc'); root.append(R.FIC101A);
+    root.append(line([[270, 87], [270, 128]], 'pid-elec'));
+    R.vFICA = value(240, 104, 'end'); root.append(R.vFICA);
+    // ---- PIC-101 ← PT-101 ----
+    root.append(line([[480, vy0], [480, 214]], 'pid-proc thin'));
+    R.PT101 = bubble(480, 190, 'PT', '101'); root.append(R.PT101);
+    R.vPT = value(510, 222); root.append(R.vPT);
+    root.append(line([[480, 166], [480, 90]], 'pid-elec'), svg('path', { d: 'M474,98 L480,88 L486,98', class: 'pid-sym' }));
+    R.PIC101 = bubble(480, 60, 'PIC', '101', 'plc'); root.append(R.PIC101);
+    R.vPIC = value(480, 22, 'middle'); R.vPIC2 = value(530, 112, 'start'); root.append(R.vPIC, R.vPIC2);
+    root.append(line([[453, 60], [300, 60]], 'pid-data'), arrowL(298, 60));
+    root.append(line([[507, 60], [660, 60]], 'pid-data'), arrowR(662, 60));
+    R.vSplitA = value(376, 50, 'middle'); R.vSplitB = value(584, 50, 'middle'); root.append(R.vSplitA, R.vSplitB);
+    // ---- bồn → FCV-101B → VENT ----
+    root.append(line([[600, vy0 + 6], [600, 165], [884, 165]], 'pid-proc'));
+    R.flowB = line([[600, vy0 + 6], [600, 165], [884, 165]], 'pid-flow'); root.append(R.flowB);
+    root.append(port(886, 165, t('pid.vent')));
+    R.vB = valve(690, 165); root.append(R.vB, ...actuator(690, 165), text(716, 140, 'FCV', 'pid-tagtxt', 'start'), text(716, 154, '101B', 'pid-tagtxt', 'start'));
+    R.vFCVB = value(716, 190); root.append(R.vFCVB);
+    R.FIC101B = bubble(690, 60, 'FIC', '101B', 'plc'); root.append(R.FIC101B);
+    root.append(line([[690, 87], [690, 128]], 'pid-elec'));
+    R.vFICB = value(660, 104, 'end'); root.append(R.vFICB);
+    root.append(line([[840, 165], [840, 84]], 'pid-proc thin'));
+    R.FT101B = bubble(840, 60, 'FT', '101B'); root.append(R.FT101B);
+    R.vFTB = value(840, 112, 'middle'); root.append(R.vFTB);
+    root.append(line([[816, 60], [720, 60]], 'pid-elec'), arrowL(718, 60));
+    // PSV
+    root.append(line([[628, vy0 + 22], [628, 230]], 'pid-proc thin'), svg('path', { d: 'M620,230 L636,230 L628,216 Z', class: 'pid-sym pid-fill' }));
+    R.psv = text(644, 226, '', 'pid-alarm', 'start'); root.append(R.psv);
+    // ---- HOT WATER → V-1 → bồn ----
+    root.append(port(14, 220, t('pid.hotwater')));
+    root.append(line([[66, 220], [404, 220], [404, vy0 + 2]], 'pid-proc'));
+    R.flow1 = line([[66, 220], [404, 220], [404, vy0 + 2]], 'pid-flow'); root.append(R.flow1);
+    R.v1 = valve(200, 220); root.append(R.v1, ...actuator(200, 220), text(222, 200, 'V-1', 'pid-tagtxt', 'start'), text(200, 246, 'N.C', 'pid-small'));
+    R.vV1 = value(250, 212); root.append(R.vV1);
+    R.lock = text(200, 266, '', 'pid-alarm'); root.append(R.lock);
+    // ---- LIT-100 ----
+    root.append(line([[612, vy0 + 14], [740, vy0 + 14], [740, 290]], 'pid-proc thin'), line([[632, vy1 - 22], [740, vy1 - 22], [740, 338]], 'pid-proc thin'));
+    R.LIT100 = bubble(740, 314, 'LIT', '100'); root.append(R.LIT100);
+    R.vLIT = value(772, 318); R.vLAH = text(772, 340, '', 'pid-alarm', 'start'); root.append(R.vLIT, R.vLAH);
+    // ---- bồn → V-2 → TO USER ----
+    root.append(line([[600, vy1 - 8], [600, 470], [884, 470]], 'pid-proc'));
+    R.flow2 = line([[600, vy1 - 8], [600, 470], [884, 470]], 'pid-flow'); root.append(R.flow2);
+    root.append(port(886, 470, t('pid.user')));
+    R.v2 = valve(720, 470); root.append(R.v2, ...actuator(720, 470), text(742, 450, 'V-2', 'pid-tagtxt', 'start'), text(720, 496, 'N.C', 'pid-small'));
+    R.vV2 = value(770, 462); root.append(R.vV2);
+    // ---- TT-102 → TIC-102 → TCV-102 → HEAT PAD ----
+    root.append(line([[vx0 + 6, 340], [190, 340], [190, 354]], 'pid-proc thin'));
+    R.TT102 = bubble(190, 378, 'TT', '102'); root.append(R.TT102);
+    R.vTT = value(156, 382, 'end'); root.append(R.vTT);
+    root.append(line([[190, 402], [190, 452]], 'pid-elec'), svg('path', { d: 'M184,444 L190,454 L196,444', class: 'pid-sym' }));
+    R.TIC102 = bubble(190, 478, 'TIC', '102', 'plc'); root.append(R.TIC102);
+    R.vTIC = value(156, 482, 'end'); root.append(R.vTIC);
+    root.append(line([[217, 478], [296, 478]], 'pid-data'));
+    R.TCV102 = bubble(320, 478, 'TCV', '102'); root.append(R.TCV102);
+    R.vTCV = value(320, 524, 'middle'); root.append(R.vTCV);
+    root.append(line([[344, 478], [440, 478], [440, 414]], 'pid-elec'));
+    R.overflow = text(470, 242, '', 'pid-alarm'); root.append(R.overflow);
+    root.append(legend(24, 506));
+    v.append(root);
+    return R;
+  },
   pressure(v) {
     const R = {};
     const root = svg('g');
@@ -243,9 +345,10 @@ const BUILD = {
 const TAG_EL = {
   tank: { LT301: 'LT301', FT301: 'FT301', FV301: 'vFV', ZT301: 'vFV', P301: 'P301', P301_Fb: 'P301', LSL301: 'LSL301', LSH301: 'LSH301', LSHH301: 'LSHH301', Drain: 'P302', Demand: 'XV303', TestLSHH: 'LSHH301', SupplyDrop: 'P301' },
   furnace: { TT101: 'TT101', TSHH102: 'TSHH102', ZSC103: 'ZSC103', TY101: 'TY101', TY101A: 'TY101', FAN104: 'FAN104', Door: 'door', TestTSHH: 'TSHH102' },
+  reactor: { LIT100: 'LIT100', PT101: 'PT101', TT102: 'TT102', FT101A: 'FT101A', FT101B: 'FT101B', FCV101A: 'vA', FCV101B: 'vB', V1: 'v1', V2: 'v2', TCV102: 'TCV102', H_LevelHi: 'LIT100', ColdWater: 'v1', N2Low: 'vA', GasLoad: 'PT101' },
   pressure: { PT201: 'PT201', PSHH203: 'PSHH203', M1_Run: 'SC201', SC201: 'SC201', SI201: 'SC201', M1_Fb: 'SC201', Receiver: 'HV202', Demand: 'XV206', TestPSHH: 'PSHH203' },
 };
-const PICK = { TT101: 'TT101', TIC101: 'TY101', TY101: 'TY101', TSHH102: 'TSHH102', ZSC103: 'ZSC103', FAN104: 'FAN104', PT201: 'PT201', PIC201: 'SC201', SC201: 'SC201', PSHH203: 'PSHH203', LT301: 'LT301', LIC301: 'vFV', FT301: 'FT301', FIC301: 'vFV', LSL301: 'LSL301', LSH301: 'LSH301', LSHH301: 'LSHH301' };
+const PICK = { TT101: 'TT101', TIC101: 'TY101', TY101: 'TY101', TSHH102: 'TSHH102', ZSC103: 'ZSC103', FAN104: 'FAN104', PT201: 'PT201', PIC201: 'SC201', SC201: 'SC201', PSHH203: 'PSHH203', LT301: 'LT301', LIC301: 'vFV', FT301: 'FT301', FIC301: 'vFV', LSL301: 'LSL301', LSH301: 'LSH301', LSHH301: 'LSHH301', LIT100: 'LIT100', PT101: 'PT101', PIC101: 'FCV101A', TT102: 'TT102', TIC102: 'TCV102', TCV102: 'TCV102', FT101A: 'FT101A', FT101B: 'FT101B', FIC101A: 'FCV101A', FIC101B: 'FCV101B' };
 
 export class PidView {
   constructor(container, { machineId } = {}) {
@@ -287,7 +390,7 @@ export class PidView {
     this._raf = requestAnimationFrame(this._loop);
     const dt = Math.min(100, now - this.last); this.last = now;
     const v = this.source?.(); if (!v?.process) return;
-    try { ({ furnace: this._furnace, pressure: this._pressure, tank: this._tank })[this.machineId]?.call(this, v, dt); } catch (e) { /* bỏ qua một khung hình */ }
+    try { ({ furnace: this._furnace, pressure: this._pressure, tank: this._tank, reactor: this._reactor })[this.machineId]?.call(this, v, dt); } catch (e) { /* bỏ qua một khung hình */ }
   }
   _furnace(v, dt) {
     const p = v.process, R = this.R;
@@ -359,6 +462,38 @@ export class PidView {
     R.flowIn.style.strokeDashoffset = String(this.flowOff); R.flowIn.style.opacity = p.q > 1 ? '1' : '0';
     this.flowOut = (this.flowOut || 0) - dt * 0.03;
     R.flowOut.style.strokeDashoffset = String(this.flowOut); R.flowOut.style.opacity = p.drain && p.h > 20 ? '1' : '0';
+  }
+  _reactor(v, dt) {
+    const p = v.process, R = this.R;
+    const k = Math.max(0, Math.min(1, p.level / 100));
+    R.water.setAttribute('y', String(380 - k * 130)); R.water.setAttribute('height', String(k * 130 + 2));
+    R.gas.style.opacity = String(0.06 + 0.4 * Math.min(1, Math.max(0, p.p) / 8));
+    R.vL.textContent = `${fmt(p.level)} %`;
+    R.vP.textContent = `${fmt(p.p, 2)} bar`;
+    R.vT.textContent = `${fmt(p.T, 1)} °C`;
+    R.vLIT.textContent = `${fmt(p.level, 1)} %`;
+    R.vLAH.textContent = p.levelHi ? 'LAH' : '';
+    R.vPT.textContent = `${fmt(p.p, 2)} bar`;
+    R.vTT.textContent = `${fmt(p.T, 1)} °C`;
+    R.vFTA.textContent = `${fmt(p.fa, 1)} Nm³/h`;
+    R.vFTB.textContent = `${fmt(p.fb, 1)} Nm³/h`;
+    R.vFCVA.textContent = `${fmt(p.xa * 100)} %`; R.vFCVB.textContent = `${fmt(p.xb * 100)} %`;
+    R.vV1.textContent = `${fmt(p.x1 * 100)} %`; R.vV2.textContent = `${fmt(p.x2 * 100)} %`;
+    R.vTCV.textContent = `PWM ${fmt(p.heat)} %`;
+    R.vPIC.textContent = p.psp !== undefined ? `SP ${fmt(p.psp, 2)} bar` : '';
+    R.vPIC2.textContent = p.pout !== undefined ? `u = ${fmt(p.pout, 1)} %` : '';
+    R.vSplitA.textContent = p.pout !== undefined && p.pout < -0.5 ? 'u < 0' : '';
+    R.vSplitB.textContent = p.pout !== undefined && p.pout > 0.5 ? 'u > 0' : '';
+    R.vTIC.textContent = p.tsp !== undefined ? `SP ${fmt(p.tsp, 1)} °C` : '';
+    for (const [el, x] of [[R.vA, p.xa], [R.vB, p.xb], [R.v1, p.x1], [R.v2, p.x2]]) el.classList.toggle('closed', x < 0.01);
+    R.pad.style.fill = p.heat > 1 ? heatColor(200 + p.heat * 6) : '';
+    R.psv.textContent = p.psv ? t('pid.psv') : '';
+    R.lock.textContent = p.levelHi ? 'LOCK' : '';
+    R.overflow.textContent = p.overflow ? 'OVERFLOW!' : '';
+    for (const [fl, on, sp] of [['flowA', p.fa > 0.5, p.fa / 120], ['flowB', p.fb > 0.5, p.fb / 120], ['flow1', p.q1 > 1, p.q1 / 240], ['flow2', p.q2 > 1, p.q2 / 240]]) {
+      this['o' + fl] = (this['o' + fl] || 0) - dt * 0.05 * Math.min(1, 0.2 + sp);
+      R[fl].style.strokeDashoffset = String(this['o' + fl]); R[fl].style.opacity = on ? '1' : '0';
+    }
   }
   dispose() { this.disposed = true; cancelAnimationFrame(this._raf); this.svg.remove(); }
 }

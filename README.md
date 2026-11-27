@@ -34,6 +34,7 @@ node tests/plc.test.mjs          # lõi PLC (LAD, SCL, timer, FB/FC)
 node tests/labs.test.mjs         # 8 lời giải mẫu phải đạt 100/100
 node tests/lad-machine.test.mjs  # chương trình LAD trên máy cấp phôi
 node tests/part1-neg.test.mjs    # chương trình sai điển hình Phần 1 phải bị trừ điểm
+node tests/card.test.mjs         # card STM32 ảo (L33): khung, ADC/DAC, mã lỗi, watchdog
 ```
 `tests/view3d.html?m=<machineId>` — trang xem 3D độc lập (chạy lời giải mẫu).
 
@@ -63,6 +64,9 @@ node tests/part1-neg.test.mjs    # chương trình sai điển hình Phần 1 ph
 | L28 | Bồn chứa: vòng PI lưu lượng nhanh với van điều khiển |
 | L29 | Bồn chứa: mức — quá trình tích phân, bộ P và PI |
 | L30 | Bồn chứa: điều khiển tầng mức → lưu lượng |
+| L31 | Ôn thi Bài 1 (EE3017 đề 2222): bồn phản ứng R-101 — I/O, giám sát mức, TIC-102 PD + PWM |
+| L32 | Ôn thi Bài 3: vòng áp suất 101 — tầng PIC (PD) → FIC-101A/B (P), phân dải |
+| L33 | Ôn thi Bài 2: card STM32 ảo + RS232 57600-N-8-1, phần mềm giám sát vòng 100 và 102 |
 
 ### Phần 6 — Điều khiển quá trình
 
@@ -71,6 +75,22 @@ Ba hệ quá trình (`furnace`, `pressure`, `tank` — bồn chứa mức/lưu l
 - Bộ điều khiển đặt trong **OB ngắt theo chu kỳ (OB30..38)** — chỉnh **Chu kỳ ngắt** ở đầu khối; thêm khối OB → chọn *Cyclic interrupt*.
 - Quy ước chấm: DB `"Ctrl"` (SP, PV, OUT, Ts, Kp, Ti, Td, Tf…). Bộ chấm ghi `"Ctrl".SP`, đo vọt lố, thời gian xác lập, sai lệch tĩnh, nhiễu đầu ra, kiểm tra `"Ctrl".Ts` khớp chu kỳ OB30, liên động an toàn.
 - Nội dung: `src/labs/process.js`, `src/labs/processLevel.js` (L27–L30) (bài lab + kịch bản chấm), `src/labs/lecturesProcess.js` (bài giảng), bản dịch `src/i18n/en/process.js`, `src/i18n/en/lecturesProcess.js`.
+
+### Phần 7 — Ôn tập thi cuối kỳ EE3017 (đề 2222)
+
+Máy `reactor` (bồn phản ứng R-101, `src/sim/machines/reactor.js`) dựng đúng P&ID của đề: LIT-100, vòng áp suất N2
+PIC-101 → FIC-101A (nạp) / FIC-101B (xả VENT), TIC-102 → TCV-102 (PWM) → tấm gia nhiệt, V-1 / V-2 đặt tay. Lab và chấm:
+`src/labs/processReactor.js`; bài giảng (lời giải từng câu: SCL, C# S7.Net, firmware STM32 HAL, C# SerialPort):
+`src/labs/lecturesReactor.js`; hình bài giảng sinh bằng `node tools/lecture-figures.mjs` → `assets/lectures/*.svg`.
+
+- **L33** không có PLC: trang `src/app/pages/cardLab.js` gồm card STM32F103 ẢO (`src/sim/stm32card.js` — ADC 12 bit qua shunt
+  150 Ω, DAC MCP4728 + V/I, PWM, khung `@CMD(3)+kênh(2)+giá trị(8)
+`, watchdog 2 s), terminal COM và phần mềm giám sát
+  vòng 100/102 (PD chạy phía "máy tính"). Kiểm thử: `node tests/card.test.mjs`.
+- **Mô hình 3D dựng bằng CadQuery** (không cần FreeCAD): `tools/cadquery/reactor.py` + `cqlib.py` (bộ ghi GLB cùng quy ước).
+  Cài một lần: `cd tools/cadquery && uv venv --python 3.12 .venv && uv pip install --python .venv cadquery`.
+  Xuất GLB + manifest + STEP: `tools/cadquery/.venv/Scripts/python tools/cadquery/reactor.py`. Xem/sửa: mở `reactor.py` trong CQ-editor.
+  Hai kiểu node mới trong trình xem: `level` (mặt cắt động — chất lỏng trong bồn nằm ngang) và `glow` (phát sáng theo 0..1).
 
 ## Cấu trúc
 

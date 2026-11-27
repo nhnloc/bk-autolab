@@ -245,3 +245,47 @@ div.io-row[tabindex]:hover { background: var(--panel-3); }
 .pid-water { fill: #4f9fdc; opacity: .75; stroke: none; }
 .pid-on .pid-fill { fill: color-mix(in srgb, var(--accent) 35%, var(--panel)); }
 .pid-click.off .pid-sym { stroke: var(--faint); }
+
+/* ---------- L33: card STM32 ảo + phần mềm giám sát ---------- */
+.card-pc { height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; background: var(--panel); }
+.card-conn { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card-conn .pill { padding: 2px 8px; border-radius: 10px; font-size: 12px; background: var(--panel-3); color: var(--muted); }
+.card-conn .pill.ok { background: var(--ok-soft); color: var(--ok); }
+.card-board { border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; background: color-mix(in srgb, #1f6f3a 10%, var(--panel)); }
+.card-board-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.card-ledbox { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.card-led { width: 9px; height: 9px; border-radius: 50%; background: var(--led-off, #555); display: inline-block; }
+.card-led.on.pwr { background: #e53935; box-shadow: 0 0 5px #e53935; }
+.card-led.on.tx { background: #43a047; box-shadow: 0 0 5px #43a047; }
+.card-led.on.rx { background: #fbc02d; box-shadow: 0 0 5px #fbc02d; }
+.card-led.on.safe { background: #1e88e5; box-shadow: 0 0 5px #1e88e5; }
+.card-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.card-tables .io-table td, .card-tables .io-table th { padding: 2px 6px; font-size: 12px; }
+.card-pane { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.card-pane[hidden] { display: none; }
+.card-term-in { display: flex; gap: 6px; align-items: center; }
+.card-term-in .input { flex: 1; min-width: 0; letter-spacing: .06em; }
+.card-quick { display: flex; flex-wrap: wrap; gap: 4px; }
+.card-log-head { display: flex; align-items: center; gap: 8px; }
+.card-log { min-height: 180px; max-height: 340px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-3); padding: 4px 6px; font-family: var(--mono); font-size: 12px; }
+.card-log-row { display: flex; gap: 10px; white-space: nowrap; line-height: 1.55; }
+.card-dir { width: 80px; flex: none; color: var(--muted); }
+.card-log-row.tx code { color: var(--accent); }
+.card-log-row.rx code { color: var(--ok); }
+.card-log-row.err, .card-log-row.err code { color: var(--err); }
+.card-mon-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card-loops { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+.card-loop { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px 8px; position: relative; }
+.card-loop h4 { margin: 0 0 6px; font-size: 13px; }
+.card-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0; font-size: 12.5px; }
+.card-sl { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 160px; }
+.card-sl input[type=range] { flex: 1; }
+.card-level { position: absolute; right: 10px; top: 30px; width: 22px; height: 80px; border: 1.5px solid var(--text); border-radius: 4px; overflow: hidden; }
+.card-level-fill { position: absolute; left: 0; right: 0; bottom: 0; background: #4f9fdc; transition: height .2s; }
+.card-level-lh { position: absolute; left: -3px; right: -3px; border-top: 2px dashed var(--err); }
+.card-lamp { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--ok); vertical-align: -1px; }
+.card-lamp.on { background: var(--err); box-shadow: 0 0 6px var(--err); }
+.card-legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
+.card-legend i { display: inline-block; width: 14px; height: 3px; margin-right: 4px; vertical-align: middle; }
+.card-trend { width: 100%; height: 170px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--muted); }
+.card-pc .err-text { color: var(--err); font-weight: 600; }

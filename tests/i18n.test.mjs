@@ -197,7 +197,7 @@ let solutions = null;
 try { solutions = await import('../src/labs/index.js').then(async (m) => (await m.loadSolutions()) ? m.solutionProject : null); } catch { solutions = null; }
 for (const lab of LABS) {
   const projects = [['starter', starterProject(lab)]];
-  if (solutions) projects.push(['reference', solutions(lab)]);
+  if (solutions && solutions(lab)) projects.push(['reference', solutions(lab)]);
   // Project lỗi biên dịch: kiểm tra chi tiết lỗi biên dịch.
   const broken = starterProject(lab);
   const lad = broken.blocks.find((b) => b.networks?.[0]?.rung?.items?.length);
@@ -248,11 +248,16 @@ for (const lab of LABS) {
     if (en[k].length !== lab[k].length) problems.push(`labs ${lab.id}.${k}: số phần tử khác bản gốc`);
     lab[k].forEach((s, j) => field(`labs ${lab.id}.${k}[${j}]`, s, en[k][j]));
   }
-  if (lab.grading.sampleLabel) field(`labs ${lab.id}.sampleLabel`, lab.grading.sampleLabel, trText(lab.grading.sampleLabel, 'en'));
+  if (lab.grading?.sampleLabel) field(`labs ${lab.id}.sampleLabel`, lab.grading?.sampleLabel, trText(lab.grading?.sampleLabel, 'en'));
   if (trLab(lab, 'vi') !== lab) problems.push(`trLab(${lab.id}, 'vi') phải trả nguyên đối tượng`);
 }
 
-const spans = (s) => (s.match(/`[^`]*`/g) || []).sort().join('\u0001');
+// Khối mã ```lang … ```: cùng số khối, cùng ngôn ngữ, cùng số dòng (chú thích / chuỗi hiển thị trong mã được dịch).
+const FENCE = /```[\s\S]*?```/g;
+const fences = (s) => (s.match(FENCE) || []).map((f) => f.split('\n')[0] + ':' + f.split('\n').length).join('\u0001');
+// Đoạn mã `…` ngoài khối: giữ nguyên bản gốc, trừ đoạn có chữ tiếng Việt (vd. `mã = 800 + %·32`) — được dịch cùng câu.
+const spans = (s) => (s.replace(FENCE, '').match(/`[^`]*`/g) || []).map((x) => (VI.test(x) ? '<vi>' : x)).sort().join('\u0001');
+const spansEn = (vi, en) => { const keep = spans(vi).split('\u0001'); const got = spans(en).split('\u0001'); return keep.length === got.length && keep.filter((x) => x !== '<vi>').every((x) => { const k = got.indexOf(x); if (k < 0) return false; got.splice(k, 1); return true; }); };
 const tableShape = (s) => s.split('\n').filter((l) => l.trim().startsWith('|')).map((l) => (l.match(/\|/g) || []).length).join(',');
 for (const id of Object.keys(LECTURES)) {
   const vi = LECTURES[id], en = trLecture(id, 'en');
@@ -264,7 +269,8 @@ for (const id of Object.keys(LECTURES)) {
     field(`lectures ${id}.sections[${j}].title`, s.title, e.title);
     field(`lectures ${id}.sections[${j}].body`, s.body, e.body);
     if (typeof e.body === 'string') {
-      if (spans(s.body) !== spans(e.body)) problems.push(`lectures ${id}.sections[${j}].body: đoạn mã \`…\` khác bản gốc`);
+      if (!spansEn(s.body, e.body)) problems.push(`lectures ${id}.sections[${j}].body: đoạn mã \`…\` khác bản gốc`);
+      if (fences(s.body) !== fences(e.body)) problems.push(`lectures ${id}.sections[${j}].body: khối mã \`\`\` khác số khối/ngôn ngữ/số dòng`);
       if (tableShape(s.body) !== tableShape(e.body)) problems.push(`lectures ${id}.sections[${j}].body: bảng Markdown khác số cột/dòng`);
     }
   });

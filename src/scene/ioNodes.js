@@ -15,6 +15,8 @@ const EXTRA = {
   pickplace: { M1: ['belt_in'], M2: ['belt_out'], VAC: ['cyl_2A_rod'], Blow: ['cyl_2A_rod'] },
   indexer: { M1: ['table'] },
   palletizer: { M1: ['belt_in'], M2_Up: ['lift'], M2_Down: ['lift'], M3: ['pallet'] },
+  reactor: { LIT100: ['inst_LIT100', 'display_L'], PT101: ['inst_PT101', 'display_P'], TT102: ['inst_TT102', 'display_T'], FT101A: ['inst_FT101A'], FT101B: ['inst_FT101B'],
+    FCV101A: ['valve_FCV101A'], FCV101B: ['valve_FCV101B'], V1: ['valve_V1'], V2: ['valve_V2'], TCV102: ['heatpad', 'inst_TCV102'] },
 };
 const LAMPS = { H_Run: 'static_lamp_green', H_Fault: 'static_lamp_red', H_Low: 'static_lamp_amber' };
 

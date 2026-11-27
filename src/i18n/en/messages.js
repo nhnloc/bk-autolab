@@ -1,5 +1,6 @@
 import { EXACT_PROC, PATTERNS_PROC } from './process.js';
 import { EXACT_LEVEL, PATTERNS_LEVEL } from './level.js';
+import { EXACT_REACTOR, PATTERNS_REACTOR } from './reactor.js';
 // English for dynamic messages: machine event log (this.log / this.crash), grader checks,
 // PLC compile/runtime errors, HMI display labels.
 //
@@ -12,6 +13,7 @@ import { EXACT_LEVEL, PATTERNS_LEVEL } from './level.js';
 export const EXACT = {
   ...EXACT_PROC,
   ...EXACT_LEVEL,
+  ...EXACT_REACTOR,
   /* ---- HMI displays / trends (getVisual) ---- */
   'Dòng điện': 'Current',
   'Tốc độ': 'Speed',
@@ -273,4 +275,5 @@ export const PATTERNS = [
   ['{0}: thiếu PV', '{0}: missing PV'],
   ...PATTERNS_PROC,
   ...PATTERNS_LEVEL,
+  ...PATTERNS_REACTOR,
 ];

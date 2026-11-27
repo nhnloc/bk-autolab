@@ -1,5 +1,6 @@
 import { LECTURES_EN_PROC } from './lecturesProcess.js';
 import { LECTURES_EN_LEVEL } from './level.js';
+import { LECTURES_EN_REACTOR } from './reactor.js';
 // English translation of src/labs/lectures.js (Vietnamese is the source of truth).
 // Same order and counts as the Vietnamese file; outcome codes, quiz answers and durations come from the vi source.
 
@@ -367,4 +368,5 @@ Sequence: 2A+ → 1A+ → 1A− → 2A− → wait for the drop.` },
   },
   ...LECTURES_EN_PROC,
   ...LECTURES_EN_LEVEL,
+  ...LECTURES_EN_REACTOR,
 };

@@ -1,6 +1,6 @@
 // Trình hiển thị Markdown tối giản và an toàn cho bài giảng.
 // Hỗ trợ: đoạn văn (cách nhau dòng trống), "### " tiêu đề nhỏ, "- " danh sách, "1. " danh sách số,
-// **đậm**, `code`, bảng "| a | b |" có dòng "|---|---|".
+// **đậm**, `code`, bảng "| a | b |" có dòng "|---|---|", khối mã ```lang … ``` và hình "![chú thích](assets/…svg)" (chỉ ảnh trong assets/).
 // An toàn: KHÔNG dùng innerHTML — mọi chữ đi vào DOM qua text node (tương đương escape HTML).
 import { h } from '../dom.js';
 
@@ -41,6 +41,9 @@ const isSep = (line) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test
 const UL = /^\s*[-*]\s+(.*)$/;
 const OL = /^\s*(\d+)[.)]\s+(.*)$/;
 const HD = /^\s*#{1,6}\s+(.*)$/;
+const FENCE = /^\s*```\s*([\w#+-]*)\s*$/;
+const IMG = /^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
+const SAFE_SRC = /^assets\/[\w\-/.]+\.(svg|png)$/;
 
 /** Khối Markdown → DocumentFragment. */
 export function renderMd(src) {
@@ -52,6 +55,25 @@ export function renderMd(src) {
     const line = lines[i];
     if (!line.trim()) { flush(); i++; continue; }
     let m;
+    if ((m = FENCE.exec(line))) {
+      flush();
+      const lang = m[1] || '';
+      const body = [];
+      i++;
+      while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) body.push(lines[i++]);
+      i++;
+      const src = body.join('\n');
+      const code = h('code', src);
+      frag.append(h('div.md-pre-wrap', lang ? h('span.md-lang', lang) : null,
+        h('button.md-copy', { type: 'button', title: 'Copy', 'aria-label': 'Copy', onclick: (e) => { try { navigator.clipboard?.writeText(src); e.currentTarget.textContent = '✓'; } catch { /* bỏ qua */ } } }, '⧉'),
+        h('pre.md-pre', code)));
+      continue;
+    }
+    if ((m = IMG.exec(line)) && SAFE_SRC.test(m[2])) {
+      flush();
+      frag.append(h('figure.md-fig', h('img', { src: m[2], alt: m[1], loading: 'lazy' }), m[1] ? h('figcaption', ...mdInline(m[1])) : null));
+      i++; continue;
+    }
     if ((m = HD.exec(line))) { flush(); frag.append(h('h4.md-h', ...mdInline(m[1]))); i++; continue; }
     if (line.trim().startsWith('|')) {
       flush();

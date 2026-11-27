@@ -2827,6 +2827,204 @@
     "levelZeroZ": 420.0,
     "levelSpanMM": 2000.0
    }
+  },
+  "reactor": {
+   "file": "reactor.glb",
+   "title": "B\u1ed3n ph\u1ea3n \u1ee9ng R-101 \u2014 m\u1ee9c, \u00e1p su\u1ea5t N2, nhi\u1ec7t \u0111\u1ed9 (EE3017 \u0111\u1ec1 2222)",
+   "accent": "#2F7FB8",
+   "bbox": [
+    [
+     -1.7,
+     -0.02,
+     -1.1
+    ],
+    [
+     2.1,
+     2.522,
+     0.7
+    ]
+   ],
+   "bboxUnits": "m (three.js, Y-up)",
+   "bboxFC": [
+    [
+     -1700.0,
+     -700.0,
+     -20.0
+    ],
+    [
+     2100.0,
+     1100.0,
+     2522.0
+    ]
+   ],
+   "camera": {
+    "pos": [
+     -1.32,
+     2.396,
+     2.865
+    ],
+    "target": [
+     0.2,
+     1.048,
+     -0.2
+    ],
+    "fov": 45.0
+   },
+   "triangles": 38338,
+   "bytes": 1130044,
+   "generator": "CadQuery 2.8.0 (tools/cadquery)",
+   "nodes": {
+    "liquid": {
+     "type": "level",
+     "zMinFC": 708.0,
+     "zMaxFC": 1592.0
+    },
+    "heatpad": {
+     "type": "glow",
+     "color": "#ff5a1f"
+    },
+    "stem_FCV101A": {
+     "type": "translate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": 30
+    },
+    "stem_FCV101B": {
+     "type": "translate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": 30
+    },
+    "stem_V1": {
+     "type": "translate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": 30
+    },
+    "stem_V2": {
+     "type": "translate",
+     "axisFC": [
+      0,
+      0,
+      1
+     ],
+     "travel": 30
+    },
+    "display_L": {
+     "type": "static",
+     "role": "display",
+     "tag": "L",
+     "digits": 3,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      360.0,
+      110.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "display_P": {
+     "type": "static",
+     "role": "display",
+     "tag": "P",
+     "digits": 4,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      360.0,
+      110.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "display_T": {
+     "type": "static",
+     "role": "display",
+     "tag": "T",
+     "digits": 4,
+     "faceNormalFC": [
+      0,
+      -1,
+      0
+     ],
+     "faceSizeMM": [
+      360.0,
+      110.0
+     ],
+     "uAxisFC": [
+      1,
+      0,
+      0
+     ],
+     "vAxisFC": [
+      0,
+      0,
+      1
+     ],
+     "faceMaterial": "lcd",
+     "segmentMaterial": "seg"
+    },
+    "out_H_LevelHi": {
+     "tag": "H_LevelHi",
+     "color": "#ff3b30"
+    },
+    "static_lamp_green": {
+     "type": "lamp",
+     "color": "green",
+     "signal": "H_Run"
+    },
+    "static_lamp_amber": {
+     "type": "lamp",
+     "color": "amber",
+     "signal": "H_LevelHi"
+    },
+    "static_lamp_red": {
+     "type": "lamp",
+     "color": "red",
+     "signal": "H_Fault"
+    }
+   },
+   "refs": {
+    "vesselAxisZ": 1150.0,
+    "radius": 450.0,
+    "note": "liquid = chi\u1ec1u cao ch\u1ea5t l\u1ecfng / \u0111\u01b0\u1eddng k\u00ednh (0..1)"
+   }
   }
  }
 }
