@@ -1,4 +1,4 @@
-"""BK-AutoLab - FreeCAD parts library + GLB exporter.
+"""IMRL-AutoLab - FreeCAD parts library + GLB exporter.
 
 Run inside the FreeCAD GUI (FreeCAD 1.1):
     import importlib, sys; sys.path.insert(0, '<root>/tools/freecad')
@@ -1033,7 +1033,7 @@ def write_glb(objs, path, root_name, belts=None, quality=None, uvfaces=None):
             node['mesh'] = len(meshes) - 1
         nodes.append(node)
     root = {'name': root_name, 'children': list(range(1, len(nodes) + 1))}
-    gltf = {'asset': {'version': '2.0', 'generator': 'BK-AutoLab tools/freecad/lib.py (FreeCAD %s)' % '.'.join(App.Version()[:3])},
+    gltf = {'asset': {'version': '2.0', 'generator': 'IMRL-AutoLab tools/freecad/lib.py (FreeCAD %s)' % '.'.join(App.Version()[:3])},
             'scene': 0, 'scenes': [{'name': root_name, 'nodes': [0]}],
             'nodes': [root] + nodes, 'meshes': meshes, 'materials': mats,
             'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}
@@ -1264,6 +1264,13 @@ def _font():
         import glob
         c = glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf') + \
             glob.glob('/usr/share/fonts/**/*Sans*Bold*.ttf', recursive=True) + glob.glob('/usr/share/fonts/**/*.ttf', recursive=True)
+        if not c:                        # Windows: FreeCAD ships DejaVu with matplotlib (same font as the Linux build)
+            try:
+                import matplotlib
+                c = glob.glob(os.path.join(os.path.dirname(matplotlib.__file__), 'mpl-data', 'fonts', 'ttf', 'DejaVuSans-Bold.ttf'))
+            except Exception:
+                c = []
+            c = [p.replace('\\', '/') for p in c]
         _FONT = c[0] if c else ''
     return _FONT
 

@@ -1,4 +1,4 @@
-# BK-AutoLab — Hợp đồng kỹ thuật chung (v1)
+# IMRL-AutoLab — Hợp đồng kỹ thuật chung (v1)
 
 Tài liệu này là “nguồn sự thật” giữa 3 luồng làm song song:
 - **UI** (giao diện, cảnh 3D, PLC Studio, HMI, trang lớp học) — `src/app/`, `src/scene/`, `index.html`, `styles/`

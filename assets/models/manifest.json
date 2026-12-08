@@ -1608,8 +1608,8 @@
     ],
     "fov": 45.0
    },
-   "triangles": 25546,
-   "bytes": 934656,
+   "triangles": 25534,
+   "bytes": 934440,
    "nodes": {
     "out_H1": {
      "type": "output",
@@ -1807,8 +1807,8 @@
     ],
     "fov": 45.0
    },
-   "triangles": 18794,
-   "bytes": 775352,
+   "triangles": 18782,
+   "bytes": 775136,
    "nodes": {
     "door": {
      "type": "translate",
@@ -1997,8 +1997,8 @@
     ],
     "fov": 45.0
    },
-   "triangles": 44971,
-   "bytes": 1537176,
+   "triangles": 44959,
+   "bytes": 1536964,
    "nodes": {
     "pulley": {
      "type": "rotate",
@@ -2150,8 +2150,8 @@
     ],
     "fov": 45.0
    },
-   "triangles": 20738,
-   "bytes": 844620,
+   "triangles": 20726,
+   "bytes": 844408,
    "nodes": {
     "belt_1": {
      "type": "belt",

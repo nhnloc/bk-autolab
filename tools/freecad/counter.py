@@ -95,7 +95,7 @@ def build(doc):
                                              'uAxisFC': [1, 0, 0], 'vAxisFC': [0, 0, 1],
                                              'faceMaterial': 'lcd', 'segmentMaterial': 'seg'}, disp)
     m.st(text(fpl, 'COUNT', -W / 2 + 30, H / 2 - 32, 14, 'white', 0.3, align='l', z=1.0))
-    m.st(text(fpl, 'BK-AutoLab', W / 2 - 30 - 110, H / 2 - 32, 14, 'white', 0.3, align='l', z=1.0))
+    m.st(text(fpl, 'IMRL-AutoLab', W / 2 - 30 - 140, H / 2 - 32, 14, 'white', 0.3, align='l', z=1.0))
     # H_Full beacon on top of the display
     bxp = V(dx + W / 2 - 70, dy, dz + H / 2)
     m.st([(cyl(42, bxp, bxp + V(0, 0, 22), ch=3), 'black')])

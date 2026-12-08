@@ -157,7 +157,7 @@ Per machine (refs are in the manifest under `refs`):
   `btn_SW1` axisFC = into panel, travel 90: rest = knob at 45° left ("0"), value 1 = 45° right ("1").
   Sensor module on the desk right (X 860..1230): `target_metal` rest X=1000 → +120 under the M18 sensor at X=1120
   (sensing face Z=810); through-beam along X at Y=60, Z=840; `blocker` flag rest bottom Z=862 → −60 covers the beam.
-  Panel also has decorative I/O jacks, header "BK-AutoLab PLC TRAINER S7-1200", labelled plates (S1 I0.5 … BUZ Q0.6). PLC module is unbranded (text "PLC" / "CPU 1214C" only — no vendor names or logos in any model).
+  Panel also has decorative I/O jacks, header "IMRL-AutoLab PLC TRAINER S7-1200", labelled plates (S1 I0.5 … BUZ Q0.6). PLC module is unbranded (text "PLC" / "CPU 1214C" only — no vendor names or logos in any model).
 - **motor**: door bottom edge Z range **0 → 2200** (`door` origin (1000,−65,0)), curtain X 30..1970, slats up to
   Z=2420. **The door mesh is a rigid curtain: when translated up it sticks out above the drum hood. UI must clip it:
   `renderer.localClippingEnabled = true` and a clipping plane on the door materials at FC Z = `nodes.door.clipAboveZFC`

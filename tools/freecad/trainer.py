@@ -35,7 +35,7 @@ def build(doc):
     m.st([(box(-10, PY0 - 40, DESK, PW + 10, PY0 + 10, DESK + 45, ch=3), 'accent')])   # front foot rail
     # header strip
     m.st([lbox(pl, 0, PH - 46, 0, PW, PH, 1.0, 'accent')])
-    m.st(text(pl, 'BK-AutoLab', 20, PH - 32, 18, 'white', 0.4, align='l', z=1.0))
+    m.st(text(pl, 'IMRL-AutoLab', 20, PH - 32, 18, 'white', 0.4, align='l', z=1.0))
     m.st(text(pl, 'PLC TRAINER  S7-1200', PW - 20 - 230, PH - 30, 14, 'white', 0.4, align='l', z=1.0))
     # ------------------------------------------------------------------ DIN rail, PLC, PSU, ducts
     yr = 355

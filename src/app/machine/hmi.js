@@ -30,7 +30,7 @@ export function createHmi({ m, getPlc, title, keep }) {
     h('button.hmi-nav', { type: 'button', dataset: { id }, onclick: () => { screen = id; build(); } }, l));
   const alarmCnt = h('span.hmi-badge', { hidden: true });
   navBtns[2].append(alarmCnt);
-  const el = h('div.hmi-wrap', h('div.hmi-bezel', h('div.hmi-brand', 'BK-AutoLab HMI · 12"'),
+  const el = h('div.hmi-wrap', h('div.hmi-bezel', h('div.hmi-brand', 'IMRL-AutoLab HMI · 12"'),
     h('div.hmi-screen',
       h('div.hmi-header', h('b', title || machineTitle(m.def?.id, m.def) || 'HMI'), h('span.spacer'), hdrMode, hdrState, clock),
       content,

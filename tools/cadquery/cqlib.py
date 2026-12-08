@@ -1,4 +1,4 @@
-"""BK-AutoLab - thư viện CadQuery + bộ ghi GLB (tương đương tools/freecad/lib.py, không cần FreeCAD).
+"""IMRL-AutoLab - thư viện CadQuery + bộ ghi GLB (tương đương tools/freecad/lib.py, không cần FreeCAD).
 
 Quy ước giống docs/CONTRACT.md: mm, Z lên, X dọc máy, mặt trước = -Y. Gốc = sàn.
 Một mô hình (Model) gồm:
@@ -299,7 +299,7 @@ def write_glb(nodes, path, root_name, tol, angtol):
             gn['mesh'] = len(meshes) - 1
         gnodes.append(gn)
     root = {'name': root_name, 'children': list(range(1, len(gnodes) + 1))}
-    gltf = {'asset': {'version': '2.0', 'generator': 'BK-AutoLab tools/cadquery/cqlib.py (CadQuery %s)' % cq.__version__},
+    gltf = {'asset': {'version': '2.0', 'generator': 'IMRL-AutoLab tools/cadquery/cqlib.py (CadQuery %s)' % cq.__version__},
             'scene': 0, 'scenes': [{'name': root_name, 'nodes': [0]}],
             'nodes': [root] + gnodes, 'meshes': meshes, 'materials': mats,
             'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}

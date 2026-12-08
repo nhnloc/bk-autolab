@@ -16,7 +16,7 @@ const ALLOW_FILES = [
 ];
 // Ngoại lệ theo chuỗi: [file, đoạn chuỗi, lý do].
 const ALLOW_STRINGS = [
-  ['index.html', '<noscript>BK-AutoLab cần JavaScript · BK-AutoLab requires JavaScript.</noscript>', 'noscript: không có JS để đổi ngôn ngữ nên ghi cả hai thứ tiếng'],
+  ['index.html', '<noscript>IMRL-AutoLab cần JavaScript · IMRL-AutoLab requires JavaScript.</noscript>', 'noscript: không có JS để đổi ngôn ngữ nên ghi cả hai thứ tiếng'],
 ];
 
 function walk(dir, out = []) {

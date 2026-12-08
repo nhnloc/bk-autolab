@@ -39,7 +39,7 @@ def tank():
     npl = face_pl(V(0, -TR - 2, 0), V(0, -1, 0))
     p.append(lbox(npl, 250, TZ - 75, -6, 430, TZ + 25, 0, 'inox', ch=1))
     p += text(npl, '500 L  10 bar', 340, TZ - 15, 18, 'black', 0.3)
-    p += text(npl, 'BK-AutoLab', 340, TZ - 50, 14, 'black', 0.3)
+    p += text(npl, 'IMRL-AutoLab', 340, TZ - 50, 14, 'black', 0.3)
     return p
 
 

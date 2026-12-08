@@ -1,4 +1,4 @@
-# BK-AutoLab — Phòng lab ảo PLC S7-1200
+# IMRL-AutoLab — Phòng lab ảo PLC S7-1200
 
 Mô phỏng PLC kiểu Siemens S7-1200 (LAD, SCL) chạy hoàn toàn trên trình duyệt, kèm 8 máy công nghiệp 3D dựng bằng FreeCAD và chấm bài tự động. Phục vụ giảng dạy; không liên kết với Siemens AG.
 

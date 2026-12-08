@@ -80,7 +80,7 @@ def build(doc):
     # hood (top canopy, open at the front-bottom so the drum stays visible)
     m.st([(box(-60, dy - RC - 70, dz + RC + 70, W + 85, 0, dz + RC + 82, ch=3), 'inox')])
     m.st([(box(-60, dy - RC - 82, dz + 20, W + 85, dy - RC - 70, dz + RC + 82, ch=3), 'inox')])
-    m.st(text(face_pl(V(0, dy - RC - 82, 0), V(0, -1, 0)), 'BK-AutoLab  ROLLER DOOR', W / 2, dz + 70, 60, 'white', 0.5))
+    m.st(text(face_pl(V(0, dy - RC - 82, 0), V(0, -1, 0)), 'IMRL-AutoLab  ROLLER DOOR', W / 2, dz + 70, 60, 'white', 0.5))
     # gear motor driving a chain to the drum sprocket
     mp = V(W + 160, dy + 60, dz - 260)
     m.st(gearmotor(mp, V(-1, 0, 0), V(0, 0, -1), 1.5))
